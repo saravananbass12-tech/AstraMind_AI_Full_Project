@@ -9,5 +9,5 @@ pypdf>=4.0.0
 pandas>=2.2.0
 networkx>=3.2
 requests>=2.31.0
-matplotlib
 docx2txt
+matplotlib
