@@ -54,153 +54,22 @@ st.set_page_config(
     page_title="AstraMind AI",
     page_icon="🧠",
     layout="wide",
-    initial_sidebar_state="collapsed", # மொபைலில் சைட்பார் மூடியே இருக்க இது உதவும்
+    initial_sidebar_state="collapsed", # மொபைலில் சைட்பார் மூடியே இருக்க
 )
 
-
 # =========================================================
-# CUSTOM CSS (Mobile & Desktop Responsive)
+# LOAD CUSTOM CSS
 # =========================================================
 
-st.markdown("""
-<style>
+def local_css(file_name):
+    try:
+        with open(file_name) as f:
+            st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
+    except FileNotFoundError:
+        st.warning(f"CSS file not found: {file_name}")
 
-#MainMenu, footer, header {
-    visibility: hidden;
-}
-
-.stApp {
-    background: radial-gradient(circle at top right, #1b2b50 0%, #0b1224 42%, #070b16 100%);
-    color: #edf2ff;
-}
-
-.block-container {
-    padding-top: 1.5rem;
-    padding-bottom: 2rem;
-    max-width: 1320px;
-    padding-left: 1rem; 
-    padding-right: 1rem;
-}
-
-[data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #111c35 0%, #0a1020 100%);
-    border-right: 1px solid rgba(148,163,184,.18);
-}
-
-[data-testid="stSidebar"] h1 {
-    color: #60a5fa;
-}
-
-h1, h2, h3 {
-    color: #f8fafc;
-}
-
-p, label, span {
-    color: #cbd5e1;
-}
-
-div[data-testid="stMetric"], .card {
-    background: rgba(30,41,59,.55);
-    padding: 16px;
-    border-radius: 14px;
-    border: 1px solid rgba(148,163,184,.2);
-    margin-bottom: 12px;
-}
-
-.stButton > button {
-    border-radius: 10px;
-    border: 1px solid rgba(96,165,250,.35);
-    background: linear-gradient(135deg, #1d4ed8, #4338ca);
-    color: white;
-    font-weight: 600;
-    width: 100%;
-    transition: all 0.3s ease;
-}
-
-.stButton > button:hover {
-    background: #2563eb;
-    border-color: #60a5fa;
-    transform: translateY(-2px);
-}
-
-.stTextInput input, .stTextArea textarea, .stSelectbox div[data-baseweb="select"] {
-    background: rgba(15,23,42,.8);
-    color: #f8fafc;
-    border-radius: 9px;
-    border: 1px solid #334155;
-}
-
-.hero-title {
-    font-size: 32px;
-    font-weight: 800;
-    color: #60a5fa;
-}
-
-.subtitle {
-    color: #94a3b8;
-    font-size: 14px;
-}
-
-hr {
-    border-color: rgba(148,163,184,.2);
-}
-
-/* =========================================================
-   📱 மொபைல் திரைக்கு ஏற்ப மாறும் டிசைன் (Media Query)
-   ========================================================= */
-@media (max-width: 768px) {
-    
-    .hero-title {
-        font-size: 24px !important;
-        text-align: left;
-    }
-    
-    h2 { font-size: 18px !important; }
-
-    .card h2, .card h3 {
-        font-size: 16px !important;
-        margin-bottom: 8px;
-    }
-    
-    .card p {
-        font-size: 13px !important;
-        line-height: 1.5;
-    }
-
-    /* மெட்ரிக்ஸ் (கார்டுகள்) ஒன்றன் கீழ் ஒன்றாக வர */
-    [data-testid="column"] {
-        width: 100% !important;
-        flex: 1 1 100% !important;
-        min-width: 100% !important;
-        margin-bottom: 8px;
-    }
-
-    div[data-testid="stMetric"] { padding: 12px; }
-    div[data-testid="stMetric"] label { font-size: 13px !important; }
-    div[data-testid="stMetric"] div[data-testid="stMetricValue"] { font-size: 24px !important; }
-
-    /* சாட் பெட்டி மொபைலின் கீழே நிலையாக இருக்க */
-    [data-testid="stChatInput"] {
-        position: fixed !important;
-        bottom: 0px !important;
-        left: 0px !important;
-        right: 0px !important;
-        padding: 10px 15px !important;
-        background: #0b1224 !important;
-        z-index: 9999 !important;
-        border-top: 1px solid rgba(148,163,184,.2);
-    }
-
-    .block-container {
-        padding-bottom: 90px !important; 
-    }
-    
-    [data-testid="stSidebar"] {
-        min-width: 260px !important;
-    }
-}
-</style>
-""", unsafe_allow_html=True)
+# frontend/style.css ஃபைலை இங்கே லோட் செய்கிறோம்
+local_css(str(BASE_DIR / "frontend" / "style.css"))
 
 
 # =========================================================
@@ -464,8 +333,7 @@ elif page == "AI Chat":
     with col1:
         st.text_input("Conversation name", key="current_chat_name")
     with col2:
-        # மொபைலில் பட்டன் சரியாகத் தெரிய சிறிய இடைவெளி
-        st.write("") 
+        st.write("") # Alignment fix for mobile
         if st.button("🗑️ New Chat", use_container_width=True):
             st.session_state.messages = []
             st.rerun()
@@ -490,7 +358,7 @@ elif page == "AI Chat":
     st.divider()
     display_chat_messages()
 
-    # சாட் இன்புட் (மொபைலில் கீழே ஃபிக்ஸ் ஆகும்)
+    # சாட் இன்புட் 
     prompt = st.chat_input("Ask AstraMind AI anything...")
 
     if st.session_state.pending_prompt:
@@ -511,7 +379,6 @@ elif page == "AI Chat":
 
     st.divider()
     
-    # மொபைலில் பட்டன்கள் தெரிய கீழே இடைவெளி
     col1, col2 = st.columns(2)
     with col1:
         if st.button("💾 Save Current Chat", use_container_width=True):
