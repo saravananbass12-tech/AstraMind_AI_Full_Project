@@ -54,43 +54,37 @@ st.set_page_config(
     page_title="AstraMind AI",
     page_icon="🧠",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed", # மொபைலில் சைட்பார் மூடியே இருக்க இது உதவும்
 )
 
 
 # =========================================================
-# CUSTOM CSS
+# CUSTOM CSS (Mobile & Desktop Responsive)
 # =========================================================
 
 st.markdown("""
 <style>
 
-#MainMenu {
-    visibility: hidden;
-}
-
-footer {
-    visibility: hidden;
-}
-
-header {
+#MainMenu, footer, header {
     visibility: hidden;
 }
 
 .stApp {
-    background: #0b1020;
-    color: #f1f5f9;
+    background: radial-gradient(circle at top right, #1b2b50 0%, #0b1224 42%, #070b16 100%);
+    color: #edf2ff;
 }
 
 .block-container {
     padding-top: 1.5rem;
     padding-bottom: 2rem;
-    max-width: 1500px;
+    max-width: 1320px;
+    padding-left: 1rem; 
+    padding-right: 1rem;
 }
 
 [data-testid="stSidebar"] {
-    background: #111827;
-    border-right: 1px solid #263247;
+    background: linear-gradient(180deg, #111c35 0%, #0a1020 100%);
+    border-right: 1px solid rgba(148,163,184,.18);
 }
 
 [data-testid="stSidebar"] h1 {
@@ -105,45 +99,41 @@ p, label, span {
     color: #cbd5e1;
 }
 
-div[data-testid="stMetric"] {
-    background: #151f33;
-    padding: 18px;
-    border-radius: 12px;
-    border: 1px solid #263247;
+div[data-testid="stMetric"], .card {
+    background: rgba(30,41,59,.55);
+    padding: 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(148,163,184,.2);
+    margin-bottom: 12px;
 }
 
-.stButton button {
-    border-radius: 8px;
-    border: 1px solid #334155;
-    background: #1d4ed8;
+.stButton > button {
+    border-radius: 10px;
+    border: 1px solid rgba(96,165,250,.35);
+    background: linear-gradient(135deg, #1d4ed8, #4338ca);
     color: white;
     font-weight: 600;
+    width: 100%;
+    transition: all 0.3s ease;
 }
 
-.stButton button:hover {
+.stButton > button:hover {
     background: #2563eb;
-    color: white;
     border-color: #60a5fa;
+    transform: translateY(-2px);
 }
 
-.stTextInput input,
-.stTextArea textarea {
-    background: #111827;
-    color: white;
+.stTextInput input, .stTextArea textarea, .stSelectbox div[data-baseweb="select"] {
+    background: rgba(15,23,42,.8);
+    color: #f8fafc;
+    border-radius: 9px;
     border: 1px solid #334155;
-    border-radius: 8px;
 }
 
-.stSelectbox div[data-baseweb="select"] {
-    background: #111827;
-}
-
-.card {
-    background: #151f33;
-    padding: 22px;
-    border-radius: 14px;
-    border: 1px solid #263247;
-    margin-bottom: 15px;
+.hero-title {
+    font-size: 32px;
+    font-weight: 800;
+    color: #60a5fa;
 }
 
 .subtitle {
@@ -151,18 +141,64 @@ div[data-testid="stMetric"] {
     font-size: 14px;
 }
 
-.hero-title {
-    font-size: 36px;
-    font-weight: 800;
-    color: #60a5fa;
+hr {
+    border-color: rgba(148,163,184,.2);
 }
 
-.small-label {
-    color: #94a3b8;
-    font-size: 12px;
-    letter-spacing: 1px;
-}
+/* =========================================================
+   📱 மொபைல் திரைக்கு ஏற்ப மாறும் டிசைன் (Media Query)
+   ========================================================= */
+@media (max-width: 768px) {
+    
+    .hero-title {
+        font-size: 24px !important;
+        text-align: left;
+    }
+    
+    h2 { font-size: 18px !important; }
 
+    .card h2, .card h3 {
+        font-size: 16px !important;
+        margin-bottom: 8px;
+    }
+    
+    .card p {
+        font-size: 13px !important;
+        line-height: 1.5;
+    }
+
+    /* மெட்ரிக்ஸ் (கார்டுகள்) ஒன்றன் கீழ் ஒன்றாக வர */
+    [data-testid="column"] {
+        width: 100% !important;
+        flex: 1 1 100% !important;
+        min-width: 100% !important;
+        margin-bottom: 8px;
+    }
+
+    div[data-testid="stMetric"] { padding: 12px; }
+    div[data-testid="stMetric"] label { font-size: 13px !important; }
+    div[data-testid="stMetric"] div[data-testid="stMetricValue"] { font-size: 24px !important; }
+
+    /* சாட் பெட்டி மொபைலின் கீழே நிலையாக இருக்க */
+    [data-testid="stChatInput"] {
+        position: fixed !important;
+        bottom: 0px !important;
+        left: 0px !important;
+        right: 0px !important;
+        padding: 10px 15px !important;
+        background: #0b1224 !important;
+        z-index: 9999 !important;
+        border-top: 1px solid rgba(148,163,184,.2);
+    }
+
+    .block-container {
+        padding-bottom: 90px !important; 
+    }
+    
+    [data-testid="stSidebar"] {
+        min-width: 260px !important;
+    }
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -194,85 +230,55 @@ for key, value in DEFAULTS.items():
 # =========================================================
 
 def get_value(item, key, default=""):
-    """
-    Safely get a value from a dictionary or object.
-    Avoids .get() errors when item is not a dictionary.
-    """
     if isinstance(item, dict):
         return item.get(key, default)
-
     return getattr(item, key, default)
 
 
 def extract_ai_text(response):
-    """Extract readable text from Gemini or LangChain responses."""
-
     if response is None:
         return "No response received."
-
     if isinstance(response, str):
         return response
-
     if isinstance(response, dict):
         return str(response.get("text", response.get("content", response)))
 
     text_value = getattr(response, "text", None)
-
     if text_value:
         return str(text_value)
 
     content = getattr(response, "content", None)
-
     if content is not None:
         if isinstance(content, str):
             return content
-
         if isinstance(content, list):
             output = []
-
             for part in content:
                 if isinstance(part, str):
                     output.append(part)
                 else:
                     output.append(str(part))
-
             return "\n".join(output)
-
         return str(content)
-
     return str(response)
 
 
 def initialize_resources():
-    """Initialize Gemini, embeddings and local RAG."""
-
     if st.session_state.chat_model is not None:
         return True
 
     if not GEMINI_API_KEY:
-        st.error(
-            "Gemini API key is missing. "
-            "Please configure GEMINI_API_KEY in your .env file."
-        )
+        st.error("Gemini API key is missing. Please configure GEMINI_API_KEY.")
         return False
 
     try:
         with st.spinner("Connecting to AstraMind AI services..."):
-
-            (
-                chat_model,
-                embeddings,
-                gemini_client,
-                rag,
-            ) = get_resources(GEMINI_API_KEY)
-
+            (chat_model, embeddings, gemini_client, rag) = get_resources(GEMINI_API_KEY)
             st.session_state.chat_model = chat_model
             st.session_state.embeddings = embeddings
             st.session_state.gemini_client = gemini_client
             st.session_state.rag_resource = rag
-
         return True
-
     except Exception as error:
         st.error(f"Resource initialization failed: {error}")
         return False
@@ -281,10 +287,8 @@ def initialize_resources():
 def get_rag():
     return st.session_state.rag_resource
 
-
 def get_chat_model():
     return st.session_state.chat_model
-
 
 def get_gemini_client():
     return st.session_state.gemini_client
@@ -292,13 +296,10 @@ def get_gemini_client():
 
 def display_chat_messages():
     for message in st.session_state.messages:
-
         role = get_value(message, "role", "assistant")
         content = get_value(message, "content", "")
-
         if role not in ["user", "assistant"]:
             role = "assistant"
-
         with st.chat_message(role):
             st.markdown(str(content))
 
@@ -309,20 +310,15 @@ def save_current_chat():
             st.session_state.messages,
             name=st.session_state.current_chat_name,
         )
-
         st.success(f"Chat saved successfully: {filename}")
-
     except Exception as error:
         st.error(f"Unable to save chat: {error}")
 
 
 def generate_chat_response(question):
-    """Generate a normal AI chat response."""
-
     try:
         response = get_chat_model().invoke(question)
         return extract_ai_text(response)
-
     except Exception as error:
         return f"AI response error: {error}"
 
@@ -344,11 +340,8 @@ def display_page_header(title, description):
 # =========================================================
 
 with st.sidebar:
-
     st.markdown("# 🧠 AstraMind AI")
-
     st.caption("AUTONOMOUS RESEARCH INTELLIGENCE")
-
     st.divider()
 
     page = st.radio(
@@ -366,7 +359,6 @@ with st.sidebar:
     )
 
     st.divider()
-
     st.markdown("### ⚡ System Status")
 
     if st.session_state.chat_model is not None:
@@ -375,9 +367,7 @@ with st.sidebar:
         st.warning("AI Engine Not Initialized")
 
     st.caption(f"Model: {GEMINI_MODEL}")
-
     st.divider()
-
     st.caption("AstraMind AI | Version 1.0")
 
 
@@ -394,11 +384,7 @@ if page != "Settings":
 # =========================================================
 
 if page == "Dashboard":
-
-    display_page_header(
-        "🧠 AstraMind AI",
-        "Autonomous Research Intelligence Platform",
-    )
+    display_page_header("🧠 AstraMind AI", "Autonomous Research Intelligence Platform")
 
     st.markdown("""
     <div class="card">
@@ -412,56 +398,35 @@ if page == "Dashboard":
     """, unsafe_allow_html=True)
 
     rag = get_rag()
-
     document_count = 0
     chunk_count = 0
 
     if rag is not None:
-
         documents = getattr(rag, "documents", [])
-
         if isinstance(documents, list):
             chunk_count = len(documents)
-
             document_names = set()
-
             for doc in documents:
                 filename = get_value(doc, "source", )
-
                 if filename is None:
                     filename = get_value(doc, "file_name", )
-
                 if filename:
                     document_names.add(str(filename))
-
             document_count = len(document_names)
 
     col1, col2, col3, col4 = st.columns(4)
-
     with col1:
         st.metric("Documents", document_count)
-
     with col2:
         st.metric("Indexed Chunks", chunk_count)
-
     with col3:
-        st.metric(
-            "Chat Messages",
-            len(st.session_state.messages),
-        )
-
+        st.metric("Chat Messages", len(st.session_state.messages))
     with col4:
-        st.metric(
-            "AI Status",
-            "Online" if get_chat_model() is not None else "Offline",
-        )
+        st.metric("AI Status", "Online" if get_chat_model() is not None else "Offline")
 
     st.divider()
-
     st.subheader("🚀 Platform Features")
-
     feature_cols = st.columns(3)
-
     features = [
         ("💬 AI Chat", "Ask questions and receive AI-powered answers."),
         ("📄 Document Q&A", "Upload documents and query their content."),
@@ -472,7 +437,6 @@ if page == "Dashboard":
     ]
 
     for index, (title, description) in enumerate(features):
-
         with feature_cols[index % 3]:
             st.markdown(
                 f"""
@@ -490,31 +454,23 @@ if page == "Dashboard":
 # =========================================================
 
 elif page == "AI Chat":
-
-    display_page_header(
-        "💬 AI Chat",
-        "Interact with your intelligent AI research assistant.",
-    )
+    display_page_header("💬 AI Chat", "Interact with your intelligent AI research assistant.")
 
     if get_chat_model() is None:
         st.warning("AI service is not available. Check your API configuration.")
         st.stop()
 
     col1, col2 = st.columns([4, 1])
-
     with col1:
-        st.text_input(
-            "Conversation name",
-            key="current_chat_name",
-        )
-
+        st.text_input("Conversation name", key="current_chat_name")
     with col2:
+        # மொபைலில் பட்டன் சரியாகத் தெரிய சிறிய இடைவெளி
+        st.write("") 
         if st.button("🗑️ New Chat", use_container_width=True):
             st.session_state.messages = []
             st.rerun()
 
     st.divider()
-
     st.markdown("### Suggested Questions")
 
     suggestions = [
@@ -525,64 +481,44 @@ elif page == "AI Chat":
     ]
 
     suggestion_cols = st.columns(2)
-
     for index, suggestion in enumerate(suggestions):
-
         with suggestion_cols[index % 2]:
-
-            if st.button(
-                suggestion,
-                key=f"suggestion_{index}",
-                use_container_width=True,
-            ):
+            if st.button(suggestion, key=f"suggestion_{index}", use_container_width=True):
                 st.session_state.pending_prompt = suggestion
                 st.rerun()
 
     st.divider()
-
     display_chat_messages()
 
+    # சாட் இன்புட் (மொபைலில் கீழே ஃபிக்ஸ் ஆகும்)
     prompt = st.chat_input("Ask AstraMind AI anything...")
 
     if st.session_state.pending_prompt:
-
         prompt = st.session_state.pending_prompt
         st.session_state.pending_prompt = None
 
     if prompt:
-
-        st.session_state.messages.append({
-            "role": "user",
-            "content": prompt,
-        })
-
+        st.session_state.messages.append({"role": "user", "content": prompt})
         with st.chat_message("user"):
             st.markdown(prompt)
 
         with st.chat_message("assistant"):
-
             with st.spinner("AstraMind AI is thinking..."):
-
                 answer = generate_chat_response(prompt)
-
                 st.markdown(answer)
 
-        st.session_state.messages.append({
-            "role": "assistant",
-            "content": answer,
-        })
+        st.session_state.messages.append({"role": "assistant", "content": answer})
 
     st.divider()
-
+    
+    # மொபைலில் பட்டன்கள் தெரிய கீழே இடைவெளி
     col1, col2 = st.columns(2)
-
     with col1:
         if st.button("💾 Save Current Chat", use_container_width=True):
             if st.session_state.messages:
                 save_current_chat()
             else:
                 st.warning("There are no messages to save.")
-
     with col2:
         if st.button("🧹 Clear Conversation", use_container_width=True):
             st.session_state.messages = []
@@ -594,18 +530,13 @@ elif page == "AI Chat":
 # =========================================================
 
 elif page == "Documents":
-
-    display_page_header(
-        "📄 Document Intelligence",
-        "Upload, index and ask questions about your documents.",
-    )
+    display_page_header("📄 Document Intelligence", "Upload, index and ask questions about your documents.")
 
     if get_rag() is None:
         st.warning("RAG service is unavailable.")
         st.stop()
 
     st.markdown("### Upload Documents")
-
     uploaded_files = st.file_uploader(
         "Upload PDF, DOCX, TXT or CSV files",
         type=["pdf", "docx", "txt", "csv"],
@@ -613,117 +544,59 @@ elif page == "Documents":
     )
 
     if uploaded_files:
-
         for uploaded_file in uploaded_files:
-
             if uploaded_file.name in st.session_state.indexed_files:
                 continue
 
-            if st.button(
-                f"📥 Index {uploaded_file.name}",
-                key=f"index_{uploaded_file.name}",
-            ):
-
+            if st.button(f"📥 Index {uploaded_file.name}", key=f"index_{uploaded_file.name}", use_container_width=True):
                 try:
                     with st.spinner("Extracting document content..."):
-
                         file_data = uploaded_file.getvalue()
-
-                        extracted_text = extract_text(
-                            uploaded_file.name,
-                            file_data,
-                        )
+                        extracted_text = extract_text(uploaded_file.name, file_data)
 
                         if not extracted_text.strip():
                             st.error("No readable text found in this document.")
                             continue
 
                         chunks = split_document(extracted_text)
-
                         if not chunks:
                             st.error("Unable to create document chunks.")
                             continue
 
                         with st.spinner("Creating embeddings and indexing..."):
+                            get_rag().add_chunks(uploaded_file.name, chunks)
 
-                            get_rag().add_chunks(
-                                uploaded_file.name,
-                                chunks,
-                            )
-
-                        st.session_state.indexed_files.append(
-                            uploaded_file.name
-                        )
-
-                        st.success(
-                            f"{uploaded_file.name} indexed successfully. "
-                            f"Chunks: {len(chunks)}"
-                        )
-
+                        st.session_state.indexed_files.append(uploaded_file.name)
+                        st.success(f"{uploaded_file.name} indexed successfully. Chunks: {len(chunks)}")
                 except Exception as error:
                     st.error(f"Document indexing error: {error}")
 
     st.divider()
-
     st.markdown("### 📚 Document Question Answering")
 
-    question = st.text_input(
-        "Ask a question about your indexed documents",
-        placeholder="Example: Summarize the uploaded document.",
-    )
+    question = st.text_input("Ask a question about your indexed documents", placeholder="Example: Summarize the uploaded document.")
 
     if st.button("🔍 Search Documents", use_container_width=True):
-
         if not question.strip():
             st.warning("Please enter a question.")
-
         else:
-
             try:
                 with st.spinner("Searching document knowledge..."):
-
-                    results = get_rag().search(
-                        question,
-                        top_k=5,
-                    )
+                    results = get_rag().search(question, top_k=5)
 
                     if not results:
-                        st.warning(
-                            "No matching document information found."
-                        )
-
+                        st.warning("No matching document information found.")
                     else:
-
-                        answer = answer_with_context(
-                            get_chat_model(),
-                            question,
-                            results,
-                        )
-
+                        answer = answer_with_context(get_chat_model(), question, results)
                         st.markdown("### 🤖 AI Answer")
                         st.markdown(extract_ai_text(answer))
-
                         st.markdown("### 📌 Retrieved Sources")
 
                         for index, result in enumerate(results):
-
-                            source = get_value(
-                                result,
-                                "source",
-                                get_value(result, "file_name", "Document"),
-                            )
-
-                            content = get_value(
-                                result,
-                                "text",
-                                get_value(result, "content", str(result)),
-                            )
-
-                            with st.expander(
-                                f"Source {index + 1}: {source}"
-                            ):
+                            source = get_value(result, "source", get_value(result, "file_name", "Document"))
+                            content = get_value(result, "text", get_value(result, "content", str(result)))
+                            with st.expander(f"Source {index + 1}: {source}"):
                                 st.write(content)
-
             except Exception as error:
                 st.error(f"Document Q&A error: {error}")
 
@@ -733,161 +606,64 @@ elif page == "Documents":
 # =========================================================
 
 elif page == "Research Discovery":
-
-    display_page_header(
-        "🔬 Research Discovery",
-        "Discover academic papers and generate AI research reports.",
-    )
+    display_page_header("🔬 Research Discovery", "Discover academic papers and generate AI research reports.")
 
     if get_gemini_client() is None:
         st.warning("Gemini service is unavailable.")
         st.stop()
 
-    research_tab1, research_tab2 = st.tabs([
-        "AI Research Report",
-        "Academic Paper Search",
-    ])
-
-    # -----------------------------------------------------
-    # AI RESEARCH REPORT
-    # -----------------------------------------------------
+    research_tab1, research_tab2 = st.tabs(["AI Research Report", "Academic Paper Search"])
 
     with research_tab1:
-
         st.markdown("### Generate Research Report")
+        report_topic = st.text_input("Enter research topic", placeholder="Example: Generative AI in Healthcare")
 
-        report_topic = st.text_input(
-            "Enter research topic",
-            placeholder="Example: Generative AI in Healthcare",
-        )
-
-        if st.button(
-            "🚀 Generate Research Report",
-            use_container_width=True,
-        ):
-
+        if st.button("🚀 Generate Research Report", use_container_width=True):
             if not report_topic.strip():
                 st.warning("Please enter a research topic.")
-
             else:
-
                 try:
                     with st.spinner("Generating research report..."):
-
-                        result = research_topic(
-                            get_gemini_client(),
-                            report_topic.strip(),
-                        )
-
+                        result = research_topic(get_gemini_client(), report_topic.strip())
                     st.markdown("### 📑 Research Report")
                     st.markdown(extract_ai_text(result))
-
                 except Exception as error:
                     st.error(f"Research report error: {error}")
 
-    # -----------------------------------------------------
-    # ACADEMIC PAPER SEARCH
-    # -----------------------------------------------------
-
     with research_tab2:
-
         st.markdown("### Search Academic Papers")
+        search_query = st.text_input("Research keyword", placeholder="Example: Machine Learning", key="academic_search")
+        source_option = st.selectbox("Select research source", ["arXiv", "Semantic Scholar"])
 
-        search_query = st.text_input(
-            "Research keyword",
-            placeholder="Example: Machine Learning",
-            key="academic_search",
-        )
-
-        source_option = st.selectbox(
-            "Select research source",
-            [
-                "arXiv",
-                "Semantic Scholar",
-            ],
-        )
-
-        if st.button(
-            "🔍 Search Research Papers",
-            use_container_width=True,
-        ):
-
+        if st.button("🔍 Search Research Papers", use_container_width=True):
             if not search_query.strip():
                 st.warning("Please enter a search keyword.")
-
             else:
-
                 try:
-
                     with st.spinner("Searching academic papers..."):
-
                         if source_option == "arXiv":
-                            papers = search_arxiv(
-                                search_query,
-                                max_results=8,
-                            )
-
+                            papers = search_arxiv(search_query, max_results=8)
                         else:
-                            papers = search_semantic_scholar(
-                                search_query,
-                                limit=8,
-                            )
+                            papers = search_semantic_scholar(search_query, limit=8)
 
                     if not papers:
                         st.info("No research papers found.")
-
                     else:
-
-                        st.success(
-                            f"Found {len(papers)} research papers."
-                        )
-
+                        st.success(f"Found {len(papers)} research papers.")
                         for index, paper in enumerate(papers):
+                            title = get_value(paper, "title", "Untitled Research")
+                            authors = get_value(paper, "authors", "Unknown authors")
+                            summary = get_value(paper, "summary", "No summary available.")
+                            url = get_value(paper, "url", "")
+                            year = get_value(paper, "year", "N/A")
 
-                            title = get_value(
-                                paper,
-                                "title",
-                                "Untitled Research",
-                            )
-
-                            authors = get_value(
-                                paper,
-                                "authors",
-                                "Unknown authors",
-                            )
-
-                            summary = get_value(
-                                paper,
-                                "summary",
-                                "No summary available.",
-                            )
-
-                            url = get_value(
-                                paper,
-                                "url",
-                                "",
-                            )
-
-                            year = get_value(
-                                paper,
-                                "year",
-                                "N/A",
-                            )
-
-                            with st.expander(
-                                f"{index + 1}. {title}"
-                            ):
-
+                            with st.expander(f"{index + 1}. {title}"):
                                 st.write("**Authors:**", authors)
                                 st.write("**Year:**", year)
                                 st.write("**Abstract:**")
                                 st.write(summary)
-
                                 if url:
-                                    st.markdown(
-                                        f"[Open Research Paper]({url})"
-                                    )
-
+                                    st.markdown(f"[Open Research Paper]({url})")
                 except Exception as error:
                     st.error(f"Research search error: {error}")
 
@@ -897,115 +673,59 @@ elif page == "Research Discovery":
 # =========================================================
 
 elif page == "Knowledge Graph":
-
-    display_page_header(
-        "🕸️ Knowledge Graph",
-        "Explore concepts and relationships extracted from indexed documents.",
-    )
+    display_page_header("🕸️ Knowledge Graph", "Explore concepts and relationships extracted from indexed documents.")
 
     rag = get_rag()
-
     if rag is None:
         st.warning("RAG service is unavailable.")
         st.stop()
 
     documents = getattr(rag, "documents", [])
-
     if not isinstance(documents, list) or not documents:
-
-        st.info(
-            "No indexed documents found. "
-            "Upload and index documents first."
-        )
-
+        st.info("No indexed documents found. Upload and index documents first.")
     else:
-
         try:
-
             graph = build_graph(documents)
-
             st.session_state.knowledge_graph = graph
-
             stats = graph_statistics(graph)
 
             st.markdown("### 📊 Graph Statistics")
-
             col1, col2, col3, col4 = st.columns(4)
-
             with col1:
                 st.metric("Concepts", stats["concepts"])
-
             with col2:
                 st.metric("Relationships", stats["relationships"])
-
             with col3:
                 st.metric("Components", stats["components"])
-
             with col4:
                 st.metric("Graph Density", stats["density"])
 
             st.info(graph_summary(graph))
-
             st.divider()
-
             st.markdown("### 🌐 Knowledge Network")
-
             show_graph(graph)
-
             st.divider()
 
             col1, col2 = st.columns(2)
-
             with col1:
-
                 st.markdown("### ⭐ Top Concepts")
-
-                concepts = get_top_concepts(
-                    graph,
-                    limit=10,
-                )
-
+                concepts = get_top_concepts(graph, limit=10)
                 if concepts:
-                    st.dataframe(
-                        concepts,
-                        use_container_width=True,
-                    )
+                    st.dataframe(concepts, use_container_width=True)
                 else:
                     st.info("No concepts available.")
 
             with col2:
-
                 st.markdown("### 🔗 Top Relationships")
-
-                relationships = get_top_relationships(
-                    graph,
-                    limit=10,
-                )
-
+                relationships = get_top_relationships(graph, limit=10)
                 if relationships:
-                    st.dataframe(
-                        relationships,
-                        use_container_width=True,
-                    )
+                    st.dataframe(relationships, use_container_width=True)
                 else:
                     st.info("No relationships available.")
 
-            graph_data = nx_graph_data = {
-                "nodes": [
-                    {
-                        "id": node,
-                        "frequency": data.get("frequency", 0),
-                    }
-                    for node, data in graph.nodes(data=True)
-                ],
-                "edges": [
-                    {
-                        "source": source,
-                        "target": target,
-                        "weight": data.get("weight", 1),
-                    }
-                    for source, target, data in graph.edges(data=True)
-                ],
+            graph_data = {
+                "nodes": [{"id": node, "frequency": data.get("frequency", 0)} for node, data in graph.nodes(data=True)],
+                "edges": [{"source": source, "target": target, "weight": data.get("weight", 1)} for source, target, data in graph.edges(data=True)],
             }
 
             st.download_button(
@@ -1015,7 +735,6 @@ elif page == "Knowledge Graph":
                 mime="application/json",
                 use_container_width=True,
             )
-
         except Exception as error:
             st.error(f"Knowledge Graph error: {error}")
 
@@ -1025,115 +744,65 @@ elif page == "Knowledge Graph":
 # =========================================================
 
 elif page == "Chat History":
-
-    display_page_header(
-        "🗂️ Chat History",
-        "View, load and continue your saved AI conversations.",
-    )
+    display_page_header("🗂️ Chat History", "View, load and continue your saved AI conversations.")
 
     try:
-
         chat_files = list_chats()
-
         if not chat_files:
-
             st.info("No saved conversations found.")
-
         else:
-
             st.markdown("### Saved Conversations")
-
-            selected_file = st.selectbox(
-                "Select a conversation",
-                chat_files,
-            )
+            selected_file = st.selectbox("Select a conversation", chat_files)
 
             col1, col2 = st.columns(2)
-
             with col1:
-
-                if st.button(
-                    "📂 Load Conversation",
-                    use_container_width=True,
-                ):
-
+                if st.button("📂 Load Conversation", use_container_width=True):
                     try:
-
                         loaded_messages = load_chat(selected_file)
-
                         if not isinstance(loaded_messages, list):
-                            raise ValueError(
-                                "Invalid chat history format."
-                            )
+                            raise ValueError("Invalid chat history format.")
 
                         valid_messages = []
-
                         for message in loaded_messages:
-
                             if not isinstance(message, dict):
                                 continue
-
                             role = message.get("role", "assistant")
                             content = message.get("content", "")
-
                             if role not in ["user", "assistant"]:
                                 continue
-
-                            valid_messages.append({
-                                "role": role,
-                                "content": str(content),
-                            })
+                            valid_messages.append({"role": role, "content": str(content)})
 
                         st.session_state.messages = valid_messages
                         st.session_state.selected_history = selected_file
-
                         st.success("Conversation loaded successfully.")
-
                     except Exception as error:
                         st.error(f"Unable to load conversation: {error}")
 
             with col2:
-
-                if st.button(
-                    "🔄 Refresh History",
-                    use_container_width=True,
-                ):
+                if st.button("🔄 Refresh History", use_container_width=True):
                     st.rerun()
 
             st.divider()
-
             st.markdown("### Conversation Preview")
-
             try:
-
                 preview_messages = load_chat(selected_file)
-
                 if isinstance(preview_messages, list):
-
                     for message in preview_messages:
-
                         if not isinstance(message, dict):
                             continue
-
                         role = message.get("role", "assistant")
                         content = message.get("content", "")
-
                         if role not in ["user", "assistant"]:
                             role = "assistant"
-
                         with st.chat_message(role):
                             st.markdown(str(content))
-
             except Exception as error:
                 st.error(f"Preview error: {error}")
 
             st.divider()
-
-            if st.button("💬 Continue in AI Chat"):
-
+            if st.button("💬 Continue in AI Chat", use_container_width=True):
                 st.session_state.selected_page = "AI Chat"
                 st.rerun()
-
     except Exception as error:
         st.error(f"Chat history error: {error}")
 
@@ -1143,49 +812,31 @@ elif page == "Chat History":
 # =========================================================
 
 elif page == "Settings":
-
-    display_page_header(
-        "⚙️ Settings",
-        "Application configuration and system information.",
-    )
+    display_page_header("⚙️ Settings", "Application configuration and system information.")
 
     st.markdown("### 🔑 AI Configuration")
-
     col1, col2 = st.columns(2)
 
     with col1:
-
         st.markdown("**AI Model**")
         st.code(GEMINI_MODEL)
-
         st.markdown("**API Key Status**")
-
         if GEMINI_API_KEY:
             st.success("API key configured")
         else:
             st.error("API key missing")
 
     with col2:
-
-        from backend.config import (
-            GEMINI_EMBEDDING_MODEL,
-            CHUNK_SIZE,
-            CHUNK_OVERLAP,
-        )
-
+        from backend.config import (GEMINI_EMBEDDING_MODEL, CHUNK_SIZE, CHUNK_OVERLAP)
         st.markdown("**Embedding Model**")
         st.code(GEMINI_EMBEDDING_MODEL)
-
         st.markdown("**Chunk Size**")
         st.code(str(CHUNK_SIZE))
-
         st.markdown("**Chunk Overlap**")
         st.code(str(CHUNK_OVERLAP))
 
     st.divider()
-
     st.markdown("### 📁 Project Information")
-
     st.write("**Application:** AstraMind AI")
     st.write("**Platform:** Streamlit")
     st.write("**AI Provider:** Google Gemini")
@@ -1194,9 +845,7 @@ elif page == "Settings":
     st.write("**Research Sources:** arXiv and Semantic Scholar")
 
     st.divider()
-
     st.markdown("### 🔌 Connection Status")
-
     if st.session_state.chat_model is not None:
         st.success("Gemini AI: Connected")
     else:
@@ -1221,8 +870,7 @@ st.markdown("""
     margin-top:40px;
 ">
     <p>
-        🧠 <b>AstraMind AI</b> |
-        Autonomous Research Intelligence
+        🧠 <b>AstraMind AI</b> | Autonomous Research Intelligence
     </p>
     <p style="font-size:12px;">
         Powered by Google Gemini • Streamlit • RAG
