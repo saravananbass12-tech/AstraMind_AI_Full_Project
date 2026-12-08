@@ -1,0 +1,29 @@
+.stApp {
+    background: radial-gradient(circle at top right, #1b2b50 0%, #0b1224 42%, #070b16 100%);
+    color: #edf2ff;
+}
+.block-container { padding-top: 1.4rem; max-width: 1320px; }
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #111c35 0%, #0a1020 100%);
+    border-right: 1px solid rgba(148,163,184,.18);
+}
+h1, h2, h3 { color: #f4f7ff; }
+.stButton > button {
+    border-radius: 10px;
+    border: 1px solid rgba(96,165,250,.35);
+    background: linear-gradient(135deg, #1d4ed8, #4338ca);
+    color: white;
+    font-weight: 600;
+}
+.stTextInput input, .stTextArea textarea {
+    background: rgba(15,23,42,.8);
+    color: #f8fafc;
+    border-radius: 9px;
+}
+[data-testid="stMetric"] {
+    background: rgba(30,41,59,.55);
+    border: 1px solid rgba(148,163,184,.2);
+    padding: 16px;
+    border-radius: 14px;
+}
+hr { border-color: rgba(148,163,184,.2); }
