@@ -5,7 +5,9 @@ from datetime import datetime
 import streamlit as st
 from dotenv import load_dotenv
 
-# Voice Recorder
+# புதிய மெனு லைப்ரரி (எரரைத் தவிர்க்க)
+from streamlit_option_menu import option_menu
+
 from audio_recorder_streamlit import audio_recorder
 from google.genai import types
 
@@ -16,37 +18,11 @@ from backend.config import (
 )
 
 from backend.langchain_engine import get_resources
-
-from backend.document_processor import (
-    extract_text,
-    split_document,
-)
-
-from backend.rag_pipeline import (
-    answer_with_context,
-)
-
-from backend.research_engine import (
-    search_arxiv,
-    search_semantic_scholar,
-    research_topic,
-)
-
-from backend.knowledge_graph import (
-    build_graph,
-    graph_summary,
-    show_graph,
-    graph_statistics,
-    get_top_concepts,
-    get_top_relationships,
-)
-
-from backend.chat_history import (
-    save_chat,
-    list_chats,
-    load_chat,
-)
-
+from backend.document_processor import extract_text, split_document
+from backend.rag_pipeline import answer_with_context
+from backend.research_engine import search_arxiv, search_semantic_scholar, research_topic
+from backend.knowledge_graph import build_graph, graph_summary, show_graph, graph_statistics, get_top_concepts, get_top_relationships
+from backend.chat_history import save_chat, list_chats, load_chat
 
 # =========================================================
 # CONFIGURATION
@@ -61,7 +37,6 @@ st.set_page_config(
     initial_sidebar_state="auto", 
 )
 
-
 # =========================================================
 # LOAD CUSTOM CSS
 # =========================================================
@@ -71,18 +46,13 @@ def local_css(file_name):
         with open(file_name) as f:
             st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
     except FileNotFoundError:
-        st.warning(f"CSS file not found: {file_name}")
+        pass
 
 local_css(str(BASE_DIR / "frontend" / "style.css"))
 
-
 # =========================================================
-# SESSION STATE (முதன்மை மாறிகள்)
+# SESSION STATE
 # =========================================================
-
-# 'selected_page' என்ற ஒரே மாறியை மட்டும் பயன்படுத்துவோம்
-if "selected_page" not in st.session_state:
-    st.session_state.selected_page = "Dashboard"
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
@@ -98,114 +68,57 @@ if "rag_resource" not in st.session_state:
     st.session_state.rag_resource = None
 if "gemini_client" not in st.session_state:
     st.session_state.gemini_client = None
-if "embeddings" not in st.session_state:
-    st.session_state.embeddings = None
-
+if "selected_page" not in st.session_state:
+    st.session_state.selected_page = "Dashboard"
 
 # =========================================================
 # HELPER FUNCTIONS
 # =========================================================
-
-# Dashboard பட்டன்களுக்கான ஃபங்ஷன் (ரீஃப்ரெஷ் தேவையில்லை)
-def navigate_to(target_page):
-    st.session_state.selected_page = target_page
 
 def get_value(item, key, default=""):
     if isinstance(item, dict):
         return item.get(key, default)
     return getattr(item, key, default)
 
-
 def extract_ai_text(response):
-    if response is None:
-        return "No response received."
-    if isinstance(response, str):
-        return response
-    if isinstance(response, dict):
-        return str(response.get("text", response.get("content", response)))
-
+    if response is None: return "No response."
+    if isinstance(response, str): return response
+    if isinstance(response, dict): return str(response.get("text", response.get("content", response)))
     text_value = getattr(response, "text", None)
-    if text_value:
-        return str(text_value)
-
+    if text_value: return str(text_value)
     content = getattr(response, "content", None)
-    if content is not None:
-        if isinstance(content, str):
-            return content
-        if isinstance(content, list):
-            output = []
-            for part in content:
-                if isinstance(part, str):
-                    output.append(part)
-                else:
-                    output.append(str(part))
-            return "\n".join(output)
-        return str(content)
+    if content:
+        if isinstance(content, str): return content
+        if isinstance(content, list): return "\n".join([str(p) for p in content])
     return str(response)
 
-
 def initialize_resources():
-    if st.session_state.chat_model is not None:
-        return True
-
-    if not GEMINI_API_KEY:
-        st.error("Gemini API key is missing. Please configure GEMINI_API_KEY.")
-        return False
-
+    if st.session_state.chat_model is not None: return True
+    if not GEMINI_API_KEY: return False
     try:
-        with st.spinner("Connecting to AstraMind AI services..."):
+        with st.spinner("Connecting..."):
             (chat_model, embeddings, gemini_client, rag) = get_resources(GEMINI_API_KEY)
             st.session_state.chat_model = chat_model
-            st.session_state.embeddings = embeddings
             st.session_state.gemini_client = gemini_client
             st.session_state.rag_resource = rag
         return True
-    except Exception as error:
-        st.error(f"Resource initialization failed: {error}")
+    except Exception as e:
+        st.error(f"Error: {e}")
         return False
 
-
-def get_rag():
-    return st.session_state.rag_resource
-
-def get_chat_model():
-    return st.session_state.chat_model
-
-def get_gemini_client():
-    return st.session_state.gemini_client
-
-
-def display_chat_messages():
-    for message in st.session_state.messages:
-        role = get_value(message, "role", "assistant")
-        content = get_value(message, "content", "")
-        if role not in ["user", "assistant"]:
-            role = "assistant"
-        with st.chat_message(role):
-            st.markdown(str(content))
-
-
-def save_current_chat():
-    try:
-        filename = save_chat(
-            st.session_state.messages,
-            name=st.session_state.current_chat_name,
-        )
-        st.success(f"Chat saved successfully: {filename}")
-    except Exception as error:
-        st.error(f"Unable to save chat: {error}")
-
+def get_rag(): return st.session_state.rag_resource
+def get_chat_model(): return st.session_state.chat_model
+def get_gemini_client(): return st.session_state.gemini_client
 
 def generate_chat_response(question):
     try:
         response = get_chat_model().invoke(question)
         return extract_ai_text(response)
     except Exception as error:
-        return f"⚠️ AI Error: {str(error)}"
-
+        return f"⚠️ Error: {str(error)}"
 
 # =========================================================
-# SIDEBAR NAVIGATION
+# SIDEBAR NAVIGATION (option_menu மூலம்)
 # =========================================================
 
 with st.sidebar:
@@ -213,12 +126,19 @@ with st.sidebar:
     st.caption("AUTONOMOUS RESEARCH INTELLIGENCE")
     st.divider()
 
-    # Sidebar மெனு (session_state உடன் நேரடியாக இணைக்கப்பட்டுள்ளது)
-    st.radio(
-        "Navigation",
-        ["Dashboard", "AI Chat", "Documents", "Research Discovery", "Knowledge Graph", "Chat History", "Settings"],
-        key="selected_page"
+    # option_menu பயன்படுத்துவதால் எரர் வராது
+    page = option_menu(
+        menu_title=None,
+        options=["Dashboard", "AI Chat", "Documents", "Research Discovery", "Knowledge Graph", "Chat History", "Settings"],
+        icons=["house", "chat-dots", "file-earmark-text", "search", "diagram-3", "clock-history", "gear"],
+        default_index=["Dashboard", "AI Chat", "Documents", "Research Discovery", "Knowledge Graph", "Chat History", "Settings"].index(st.session_state.selected_page),
+        key="sidebar_menu"
     )
+    
+    # மெனு மாறினால் session_state-ஐ அப்டேட் செய்
+    if page != st.session_state.selected_page:
+        st.session_state.selected_page = page
+        st.rerun()
 
     st.divider()
     if st.session_state.chat_model is not None:
@@ -226,22 +146,18 @@ with st.sidebar:
     else:
         st.warning("AI Engine Offline")
 
-
 # =========================================================
 # INITIALIZE AI
 # =========================================================
 page = st.session_state.selected_page
-
 if page != "Settings":
     initialize_resources()
-
 
 # =========================================================
 # 1. DASHBOARD
 # =========================================================
 
 if page == "Dashboard":
-    
     st.markdown("""
     <div style="text-align: center; margin-bottom: 30px;">
         <h1 style="font-family: 'Orbitron'; font-size: 42px; font-weight: 900; color: #ffffff; margin-bottom: 10px;">
@@ -251,98 +167,57 @@ if page == "Dashboard":
     </div>
     """, unsafe_allow_html=True)
 
-    # System Status
     if get_chat_model():
         st.markdown("""
-        <div style="
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.05));
-            border: 1px solid #10b981;
-            border-radius: 15px;
-            padding: 20px;
-            margin-bottom: 25px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            box-shadow: 0 0 20px rgba(16, 185, 129, 0.15), inset 0 0 15px rgba(16, 185, 129, 0.1);
-            backdrop-filter: blur(10px);
-        ">
+        <div style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.05)); border: 1px solid #10b981; border-radius: 15px; padding: 20px; margin-bottom: 25px; display: flex; align-items: center; justify-content: space-between;">
             <div style="display: flex; align-items: center; gap: 15px;">
-                <div style="
-                    background: #10b981;
-                    height: 15px;
-                    width: 15px;
-                    border-radius: 50%;
-                    box-shadow: 0 0 15px #10b981;
-                    animation: pulse 2s infinite;
-                "></div>
+                <div style="background: #10b981; height: 15px; width: 15px; border-radius: 50%; box-shadow: 0 0 15px #10b981;"></div>
                 <div>
-                    <h3 style="margin: 0; color: #10b981; font-family: 'Orbitron'; font-size: 16px; letter-spacing: 1px;">SYSTEM ONLINE</h3>
-                    <p style="margin: 0; color: #6ee7b7; font-size: 13px;">AI Engine Connected & Ready</p>
+                    <h3 style="margin: 0; color: #10b981; font-family: 'Orbitron'; font-size: 16px;">SYSTEM ONLINE</h3>
+                    <p style="margin: 0; color: #6ee7b7; font-size: 13px;">AI Engine Connected</p>
                 </div>
             </div>
             <div style="text-align: right;">
-                <p style="margin: 0; color: #8b92a5; font-size: 11px; text-transform: uppercase;">Active Model</p>
+                <p style="margin: 0; color: #8b92a5; font-size: 11px; text-transform: uppercase;">Model</p>
                 <p style="margin: 0; color: #fff; font-size: 14px; font-weight: 600;">Gemini 1.5 Flash</p>
             </div>
-        </div>
-        <style>
-        @keyframes pulse {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
-            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
-        }
-        </style>
-        """, unsafe_allow_html=True)
-    else:
-        st.markdown("""
-        <div style="
-            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(185, 28, 28, 0.05));
-            border: 1px solid #ef4444;
-            border-radius: 15px;
-            padding: 20px;
-            margin-bottom: 25px;
-            box-shadow: 0 0 20px rgba(239, 68, 68, 0.15);
-        ">
-            <h3 style="margin: 0; color: #ef4444; font-family: 'Orbitron'; font-size: 16px;">⚠️ SYSTEM OFFLINE</h3>
-            <p style="margin: 5px 0 0 0; color: #fca5a5; font-size: 13px;">AI Engine is not initialized. Check settings.</p>
         </div>
         """, unsafe_allow_html=True)
 
     st.divider()
 
-    # Quick Navigation
     st.markdown("<h3 style='font-family: Orbitron; font-size: 20px; color: #60a5fa; margin-bottom: 20px;'>🧭 Quick Navigation</h3>", unsafe_allow_html=True)
 
+    # Dashboard-ல் உள்ள பட்டன்கள் (நேரடியாக session_state-ஐ மாற்றி, st.rerun செய்கிறோம்)
+    # option_menu இருப்பதால், session_state மாறினால் அது தானாகவே மெனுவை மாற்றும்
     col1, col2 = st.columns(2)
     with col1:
         if st.button("💬 AI Chat", use_container_width=True):
-            navigate_to("AI Chat")
+            st.session_state.selected_page = "AI Chat"
             st.rerun()
         if st.button("📄 Documents", use_container_width=True):
-            navigate_to("Documents")
+            st.session_state.selected_page = "Documents"
             st.rerun()
         if st.button("🕸️ Knowledge Graph", use_container_width=True):
-            navigate_to("Knowledge Graph")
+            st.session_state.selected_page = "Knowledge Graph"
             st.rerun()
             
     with col2:
         if st.button("🔍 Research Discovery", use_container_width=True):
-            navigate_to("Research Discovery")
+            st.session_state.selected_page = "Research Discovery"
             st.rerun()
         if st.button("🕒 Chat History", use_container_width=True):
-            navigate_to("Chat History")
+            st.session_state.selected_page = "Chat History"
             st.rerun()
         if st.button("⚙️ Settings", use_container_width=True):
-            navigate_to("Settings")
+            st.session_state.selected_page = "Settings"
             st.rerun()
-
 
 # =========================================================
 # 2. AI CHAT
 # =========================================================
 
 elif page == "AI Chat":
-    
     st.markdown("""
     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
         <div style="display: flex; align-items: center; gap: 12px;">
@@ -356,7 +231,7 @@ elif page == "AI Chat":
     """, unsafe_allow_html=True)
 
     if get_chat_model() is None:
-        st.warning("AI service is not available. Check your API configuration.")
+        st.warning("AI service is not available.")
         st.stop()
 
     if len(st.session_state.messages) == 0:
@@ -364,29 +239,18 @@ elif page == "AI Chat":
         <div class="welcome-card">
             <div style="font-size: 22px; font-weight: 600; color: #fff; margin-bottom: 5px;">Hello, Saravanan 👋</div>
             <div style="color: #8b92a5; font-size: 14px; margin-bottom: 20px;">How can I help you with your research today?</div>
-            
             <div class="option-grid">
-                <div class="option-item">
-                    <div class="option-title">📄 Explain a research paper</div>
-                    <div class="option-desc">Get a simple explanation of any research paper.</div>
-                </div>
-                <div class="option-item">
-                    <div class="option-title">🔍 Search latest papers</div>
-                    <div class="option-desc">Find recent papers from arXiv & Semantic Scholar.</div>
-                </div>
-                <div class="option-item">
-                    <div class="option-title">🕸️ Build Knowledge Graph</div>
-                    <div class="option-desc">Visualize connections between concepts & papers.</div>
-                </div>
-                <div class="option-item">
-                    <div class="option-title">✨ Summarize a document</div>
-                    <div class="option-desc">Get a concise summary of your documents.</div>
-                </div>
+                <div class="option-item"><div class="option-title">📄 Explain a research paper</div><div class="option-desc">Get a simple explanation of any paper.</div></div>
+                <div class="option-item"><div class="option-title">🔍 Search latest papers</div><div class="option-desc">Find recent papers from arXiv.</div></div>
+                <div class="option-item"><div class="option-title">🕸️ Build Knowledge Graph</div><div class="option-desc">Visualize connections.</div></div>
+                <div class="option-item"><div class="option-title">✨ Summarize a document</div><div class="option-desc">Get a summary of documents.</div></div>
             </div>
         </div>
         """, unsafe_allow_html=True)
 
-    display_chat_messages()
+    for message in st.session_state.messages:
+        with st.chat_message(message["role"]):
+            st.markdown(message["content"])
 
     st.markdown("<br>", unsafe_allow_html=True)
     
@@ -398,15 +262,10 @@ elif page == "AI Chat":
         try:
             response = get_gemini_client().models.generate_content(
                 model="gemini-1.5-flash",
-                contents=[
-                    "Transcribe this audio to text accurately. Only return the transcription.",
-                    types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav")
-                ]
+                contents=["Transcribe accurately.", types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav")]
             )
-            voice_prompt = response.text.strip()
-            if voice_prompt:
-                st.session_state.pending_prompt = voice_prompt
-                st.rerun()
+            st.session_state.pending_prompt = response.text.strip()
+            st.rerun()
         except Exception as e:
             st.error(f"Voice error: {e}")
 
@@ -420,36 +279,19 @@ elif page == "AI Chat":
         st.session_state.messages.append({"role": "user", "content": prompt})
         with st.chat_message("user"):
             st.markdown(prompt)
-
         with st.chat_message("assistant"):
-            with st.spinner("AstraMind AI is thinking..."):
+            with st.spinner("Thinking..."):
                 answer = generate_chat_response(prompt)
                 st.markdown(answer)
-
         st.session_state.messages.append({"role": "assistant", "content": answer})
         st.rerun()
-
-    st.markdown("""
-    <div style="text-align: center; margin-top: 20px;">
-        <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; padding: 6px 16px; border-radius: 30px; margin-bottom: 15px;">
-            <span style="height: 8px; width: 8px; background-color: #10b981; border-radius: 50%; display: inline-block; box-shadow: 0 0 10px #10b981;"></span>
-            <span style="color: #10b981; font-size: 12px; font-weight: 600;">AI Ready</span>
-        </div>
-        <p style="color: #475569; font-size: 11px; margin-top: 5px;">
-            AstraMind AI can make mistakes. Verify important information.
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
-
 
 # =========================================================
 # 3. DOCUMENTS
 # =========================================================
-
 elif page == "Documents":
     st.markdown("## 📄 Document Intelligence")
     if get_rag() is None: st.stop()
-
     uploaded_files = st.file_uploader("Upload Documents", type=["pdf", "docx", "txt", "csv"], accept_multiple_files=True)
     if uploaded_files:
         for file in uploaded_files:
@@ -462,7 +304,6 @@ elif page == "Documents":
                         st.session_state.indexed_files.append(file.name)
                         st.success("Indexed!")
                     except Exception as e: st.error(f"Error: {e}")
-
     st.divider()
     question = st.text_input("Ask a question about your documents")
     if st.button("🔍 Search", use_container_width=True):
@@ -473,11 +314,9 @@ elif page == "Documents":
                 st.info(extract_ai_text(ans))
             else: st.warning("No results.")
 
-
 # =========================================================
 # 4. RESEARCH DISCOVERY
 # =========================================================
-
 elif page == "Research Discovery":
     st.markdown("## 🔬 Research Discovery")
     report_topic = st.text_input("Enter research topic")
@@ -487,11 +326,9 @@ elif page == "Research Discovery":
                 result = research_topic(get_gemini_client(), report_topic)
                 st.markdown(extract_ai_text(result))
 
-
 # =========================================================
 # 5. KNOWLEDGE GRAPH
 # =========================================================
-
 elif page == "Knowledge Graph":
     st.markdown("## 🕸️ Knowledge Graph")
     rag = get_rag()
@@ -502,11 +339,9 @@ elif page == "Knowledge Graph":
     else:
         st.warning("No documents indexed.")
 
-
 # =========================================================
 # 6. CHAT HISTORY
 # =========================================================
-
 elif page == "Chat History":
     st.markdown("## 🗂️ Chat History")
     files = list_chats()
@@ -516,14 +351,12 @@ elif page == "Chat History":
         if st.button("📂 Load Conversation", use_container_width=True):
             msgs = load_chat(sel)
             st.session_state.messages = msgs
-            navigate_to("AI Chat")
+            st.session_state.selected_page = "AI Chat"
             st.rerun()
-
 
 # =========================================================
 # 7. SETTINGS
 # =========================================================
-
 elif page == "Settings":
     st.markdown("## ⚙️ Settings")
     st.write("**Model:**", GEMINI_MODEL)
