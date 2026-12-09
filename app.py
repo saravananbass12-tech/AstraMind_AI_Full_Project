@@ -5,9 +5,6 @@ from datetime import datetime
 import streamlit as st
 from dotenv import load_dotenv
 
-# புதிய மெனு லைப்ரரி (எரரைத் தவிர்க்க)
-from streamlit_option_menu import option_menu
-
 from audio_recorder_streamlit import audio_recorder
 from google.genai import types
 
@@ -54,6 +51,9 @@ local_css(str(BASE_DIR / "frontend" / "style.css"))
 # SESSION STATE
 # =========================================================
 
+if "selected_page" not in st.session_state:
+    st.session_state.selected_page = "Dashboard"
+
 if "messages" not in st.session_state:
     st.session_state.messages = []
 if "current_chat_name" not in st.session_state:
@@ -68,8 +68,6 @@ if "rag_resource" not in st.session_state:
     st.session_state.rag_resource = None
 if "gemini_client" not in st.session_state:
     st.session_state.gemini_client = None
-if "selected_page" not in st.session_state:
-    st.session_state.selected_page = "Dashboard"
 
 # =========================================================
 # HELPER FUNCTIONS
@@ -118,7 +116,7 @@ def generate_chat_response(question):
         return f"⚠️ Error: {str(error)}"
 
 # =========================================================
-# SIDEBAR NAVIGATION (option_menu மூலம்)
+# SIDEBAR NAVIGATION (பட்டன்கள் மட்டும்)
 # =========================================================
 
 with st.sidebar:
@@ -126,18 +124,27 @@ with st.sidebar:
     st.caption("AUTONOMOUS RESEARCH INTELLIGENCE")
     st.divider()
 
-    # option_menu பயன்படுத்துவதால் எரர் வராது
-    page = option_menu(
-        menu_title=None,
-        options=["Dashboard", "AI Chat", "Documents", "Research Discovery", "Knowledge Graph", "Chat History", "Settings"],
-        icons=["house", "chat-dots", "file-earmark-text", "search", "diagram-3", "clock-history", "gear"],
-        default_index=["Dashboard", "AI Chat", "Documents", "Research Discovery", "Knowledge Graph", "Chat History", "Settings"].index(st.session_state.selected_page),
-        key="sidebar_menu"
-    )
-    
-    # மெனு மாறினால் session_state-ஐ அப்டேட் செய்
-    if page != st.session_state.selected_page:
-        st.session_state.selected_page = page
+    # Sidebar பட்டன்கள் (இவை கிளிக் செய்தால் session_state மாறும்)
+    if st.button("🏠 Dashboard", use_container_width=True):
+        st.session_state.selected_page = "Dashboard"
+        st.rerun()
+    if st.button("💬 AI Chat", use_container_width=True):
+        st.session_state.selected_page = "AI Chat"
+        st.rerun()
+    if st.button("📄 Documents", use_container_width=True):
+        st.session_state.selected_page = "Documents"
+        st.rerun()
+    if st.button("🔍 Research Discovery", use_container_width=True):
+        st.session_state.selected_page = "Research Discovery"
+        st.rerun()
+    if st.button("🕸️ Knowledge Graph", use_container_width=True):
+        st.session_state.selected_page = "Knowledge Graph"
+        st.rerun()
+    if st.button("🕒 Chat History", use_container_width=True):
+        st.session_state.selected_page = "Chat History"
+        st.rerun()
+    if st.button("⚙️ Settings", use_container_width=True):
+        st.session_state.selected_page = "Settings"
         st.rerun()
 
     st.divider()
@@ -188,8 +195,6 @@ if page == "Dashboard":
 
     st.markdown("<h3 style='font-family: Orbitron; font-size: 20px; color: #60a5fa; margin-bottom: 20px;'>🧭 Quick Navigation</h3>", unsafe_allow_html=True)
 
-    # Dashboard-ல் உள்ள பட்டன்கள் (நேரடியாக session_state-ஐ மாற்றி, st.rerun செய்கிறோம்)
-    # option_menu இருப்பதால், session_state மாறினால் அது தானாகவே மெனுவை மாற்றும்
     col1, col2 = st.columns(2)
     with col1:
         if st.button("💬 AI Chat", use_container_width=True):
