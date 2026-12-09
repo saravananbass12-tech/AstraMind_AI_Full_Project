@@ -126,12 +126,13 @@ def generate_chat_response(question):
 def play_text_to_speech(text):
     """AI பதிலை ஆடியோவாக மாற்றி இயக்கும் ஃபங்ஷன்"""
     try:
+        # lang='ta' என்று மாற்றினால் தமிழில் பேசும்
         tts = gTTS(text=text, lang='en', slow=False)
         audio_fp = io.BytesIO()
         tts.write_to_fp(audio_fp)
         st.audio(audio_fp, format="audio/mp3")
-    except Exception:
-        pass
+    except Exception as e:
+        pass # பேச முடியாதபோது எரர் காட்டாமல் இருக்க
 
 # =========================================================
 # SIDEBAR NAVIGATION
@@ -212,8 +213,7 @@ if page == "Dashboard":
 
     st.markdown("<h3 style='font-family: Orbitron; font-size: 20px; color: #60a5fa; margin-bottom: 20px;'>🧭 Quick Navigation</h3>", unsafe_allow_html=True)
 
-    # Quick Navigation பட்டன்கள் (gap="small" மூலம் இடைவெளி குறைக்கப்பட்டது)
-    col1, col2 = st.columns(2, gap="small")
+    col1, col2 = st.columns(2)
     with col1:
         if st.button("💬 AI Chat", use_container_width=True):
             st.session_state.selected_page = "AI Chat"
@@ -237,17 +237,18 @@ if page == "Dashboard":
             st.rerun()
 
 # =========================================================
-# 2. AI CHAT (Custom Form Design)
+# 2. AI CHAT (Mobile Optimized & Voice Input)
 # =========================================================
 
 elif page == "AI Chat":
-    # ஹெடர்
     st.markdown("""
-    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
-        <div style="font-size: 32px; filter: drop-shadow(0 0 10px #8b5cf6);">🧠</div>
-        <div>
-            <h1 style="margin: 0; font-family: 'Inter'; color: #fff; font-size: 24px; font-weight: 700;">AstraMind <span style="color: #5c3cff;">AI</span></h1>
-            <p style="margin: 0; color: #8b92a5; font-size: 12px;">Autonomous Research Intelligence</p>
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="font-size: 32px; filter: drop-shadow(0 0 10px #8b5cf6);">🧠</div>
+            <div>
+                <h1 style="margin: 0; font-family: 'Inter'; color: #fff; font-size: 24px; font-weight: 700;">AstraMind <span style="color: #5c3cff;">AI</span></h1>
+                <p style="margin: 0; color: #8b92a5; font-size: 12px;">Autonomous Research Intelligence</p>
+            </div>
         </div>
     </div>
     """, unsafe_allow_html=True)
@@ -256,48 +257,79 @@ elif page == "AI Chat":
         st.warning("AI service is not available.")
         st.stop()
 
-    # வெல்கம் கார்டு
     if len(st.session_state.messages) == 0:
         st.markdown("""
         <div class="welcome-card">
             <div style="font-size: 22px; font-weight: 600; color: #fff; margin-bottom: 5px;">Hello, Saravanan 👋</div>
-            <div style="color: #8b92a5; font-size: 14px; margin-bottom: 20px;">How can I help you today?</div>
+            <div style="color: #8b92a5; font-size: 14px; margin-bottom: 20px;">How can I help you with your research today?</div>
+            <div class="option-grid">
+                <div class="option-item"><div class="option-title">📄 Explain a research paper</div><div class="option-desc">Get a simple explanation of any paper.</div></div>
+                <div class="option-item"><div class="option-title">🔍 Search latest papers</div><div class="option-desc">Find recent papers from arXiv.</div></div>
+                <div class="option-item"><div class="option-title">🕸️ Build Knowledge Graph</div><div class="option-desc">Visualize connections.</div></div>
+                <div class="option-item"><div class="option-title">✨ Summarize a document</div><div class="option-desc">Get a summary of documents.</div></div>
+            </div>
         </div>
         """, unsafe_allow_html=True)
 
-    # சாட் வரலாறு
+    # Chat History
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
             if message["role"] == "assistant":
                 play_text_to_speech(message["content"])
 
-    st.markdown("<br><br>", unsafe_allow_html=True)
+    st.markdown("<br>", unsafe_allow_html=True)
     
-    # ==========================================
-    # 🎯 Custom Form for Chat Input (Fixed Mobile Layout)
-    # ==========================================
-    with st.form(key="chat_form", clear_on_submit=True):
-        # மொபைலில் இன்புட் மற்றும் பட்டன் ஒரே வரிசையில் வர, column அளவுகள் [8, 2] ஆக இருக்க வேண்டும்
-        col_text, col_btn = st.columns([8, 2], gap="small")
-        
-        with col_text:
-            user_input = st.text_input("Message", placeholder="Ask AstraMind...", label_visibility="collapsed", key="chat_text_input")
-        
-        with col_btn:
-            submit_button = st.form_submit_button(label="➤", use_container_width=True)
+    # 🎯 ChatGPT Style Input & Voice Input (Mobile Optimized)
+    col_text, col_voice, col_btn = st.columns([7, 1.5, 1.5])
+    
+    with col_text:
+        user_input = st.text_input("Message", placeholder="Ask AstraMind...", label_visibility="collapsed", key="chat_text_input")
+    
+    with col_voice:
+        # st.audio_input மூலம் வாய்ஸ் பதிவு (மொபைலில் நிச்சயம் வேலை செய்யும்)
+        audio_value = st.audio_input("🎤", label_visibility="collapsed", key="voice_input")
+    
+    with col_btn:
+        # அனுப்பும் பட்டன்
+        submit_button = st.button("➤", use_container_width=True, key="send_btn")
+
+    # வாய்ஸ் இன்புட் செயலாக்கம்
+    if audio_value:
+        try:
+            with st.spinner("Transcribing..."):
+                response = get_gemini_client().models.generate_content(
+                    model="gemini-1.5-flash",
+                    contents=[
+                        "Transcribe this audio to text accurately. Only return the transcription.",
+                        types.Part.from_bytes(data=audio_value.getvalue(), mime_type="audio/wav")
+                    ]
+                )
+                voice_prompt = response.text.strip()
+                
+                if voice_prompt:
+                    st.session_state.pending_prompt = voice_prompt
+                    st.rerun()
+        except Exception as e:
+            st.error(f"Voice error: {e}")
 
     # இன்புட் செயலாக்கம்
+    prompt = st.session_state.pending_prompt
     if submit_button and user_input:
-        st.session_state.messages.append({"role": "user", "content": user_input})
-        
-        # AI-க்கு சுருக்கமாக பதில் சொல்லச் சொல்லும் வழிமுறை (System Prompt)
-        system_prompt = "You are AstraMind AI. Give clear, concise, and well-structured answers using bullet points. Avoid overly long paragraphs."
-        full_prompt = f"{system_prompt}\n\nUser Question: {user_input}"
+        prompt = user_input
 
+    if prompt:
+        st.session_state.pending_prompt = None
+        
+        # யூசர் மெசேஜ்
+        st.session_state.messages.append({"role": "user", "content": prompt})
+        with st.chat_message("user"):
+            st.markdown(prompt)
+
+        # AI பதில்
         with st.chat_message("assistant"):
             with st.spinner("Thinking..."):
-                answer = generate_chat_response(full_prompt)
+                answer = generate_chat_response(prompt)
                 st.markdown(answer)
                 play_text_to_speech(answer)
 
