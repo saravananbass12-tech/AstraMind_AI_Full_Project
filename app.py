@@ -1,3 +1,4 @@
+
 import os
 import json
 from datetime import datetime
@@ -54,11 +55,13 @@ st.set_page_config(
     page_title="AstraMind AI",
     page_icon="🧠",
     layout="wide",
-    initial_sidebar_state="collapsed", # மொபைலில் சைட்பார் மூடியே இருக்க
+    # மொபைலில் மெனு ஐகான் சரியாகத் தெரிய "auto" பயன்படுத்தவும்
+    initial_sidebar_state="auto", 
 )
 
+
 # =========================================================
-# LOAD CUSTOM CSS
+# LOAD CUSTOM CSS FROM FILE
 # =========================================================
 
 def local_css(file_name):
@@ -189,7 +192,7 @@ def generate_chat_response(question):
         response = get_chat_model().invoke(question)
         return extract_ai_text(response)
     except Exception as error:
-        return f"AI response error: {error}"
+        return f"⚠️ AI Error: {str(error)}"
 
 
 def display_page_header(title, description):
@@ -333,7 +336,7 @@ elif page == "AI Chat":
     with col1:
         st.text_input("Conversation name", key="current_chat_name")
     with col2:
-        st.write("") # Alignment fix for mobile
+        st.write("") 
         if st.button("🗑️ New Chat", use_container_width=True):
             st.session_state.messages = []
             st.rerun()
