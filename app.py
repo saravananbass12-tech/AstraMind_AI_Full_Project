@@ -1,10 +1,13 @@
-
 import os
 import json
 from datetime import datetime
 
 import streamlit as st
 from dotenv import load_dotenv
+
+# Voice Recorder
+from audio_recorder_streamlit import audio_recorder
+from google.genai import types
 
 from backend.config import (
     BASE_DIR,
@@ -55,13 +58,12 @@ st.set_page_config(
     page_title="AstraMind AI",
     page_icon="🧠",
     layout="wide",
-    # மொபைலில் மெனு ஐகான் சரியாகத் தெரிய "auto" பயன்படுத்தவும்
     initial_sidebar_state="auto", 
 )
 
 
 # =========================================================
-# LOAD CUSTOM CSS FROM FILE
+# LOAD CUSTOM CSS
 # =========================================================
 
 def local_css(file_name):
@@ -71,7 +73,6 @@ def local_css(file_name):
     except FileNotFoundError:
         st.warning(f"CSS file not found: {file_name}")
 
-# frontend/style.css ஃபைலை இங்கே லோட் செய்கிறோம்
 local_css(str(BASE_DIR / "frontend" / "style.css"))
 
 
@@ -361,7 +362,34 @@ elif page == "AI Chat":
     st.divider()
     display_chat_messages()
 
-    # சாட் இன்புட் 
+    # ==========================================
+    # Voice Input (பேசி கேட்பது)
+    # ==========================================
+    st.markdown("### 🎤 Voice Input")
+    audio_bytes = audio_recorder(text="Click to record", icon_size="2x", key="recorder")
+    
+    if audio_bytes:
+        try:
+            # ஆடியோவை Gemini மூலம் உரையாக மாற்றுதல்
+            response = get_gemini_client().models.generate_content(
+                model="gemini-1.5-flash",
+                contents=[
+                    "Transcribe this audio to text accurately. Only return the transcription.",
+                    types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav")
+                ]
+            )
+            voice_prompt = response.text.strip()
+            
+            if voice_prompt:
+                st.success(f"நீங்கள் பேசியது: {voice_prompt}")
+                st.session_state.pending_prompt = voice_prompt
+                st.rerun()
+        except Exception as e:
+            st.error(f"Voice processing error: {e}")
+
+    # ==========================================
+    # Chat Input (தட்டச்சு செய்வது)
+    # ==========================================
     prompt = st.chat_input("Ask AstraMind AI anything...")
 
     if st.session_state.pending_prompt:
@@ -379,6 +407,7 @@ elif page == "AI Chat":
                 st.markdown(answer)
 
         st.session_state.messages.append({"role": "assistant", "content": answer})
+        st.rerun()
 
     st.divider()
     
