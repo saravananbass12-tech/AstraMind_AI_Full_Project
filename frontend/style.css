@@ -1,9 +1,7 @@
-
 /* =========================================================
    AstraMind AI - Global Styles & Mobile Responsive CSS
    ========================================================= */
 
-/* மெனு மற்றும் ஃபூட்டரை மறைத்தல் (ஆனால் ஹெடரை மறைக்கக் கூடாது) */
 #MainMenu, footer {
     visibility: hidden;
 }
@@ -14,9 +12,8 @@
     color: #edf2ff;
 }
 
-/* முதன்மை கன்டெய்னர் அளவு */
 .block-container {
-    padding-top: 1.5rem;
+    padding-top: 1rem;
     padding-bottom: 2rem;
     max-width: 1320px;
     padding-left: 1rem; 
@@ -87,7 +84,6 @@ div[data-testid="stMetric"], .card {
     border: 1px solid #334155;
 }
 
-/* பிரிப்பான் கோடு */
 hr {
     border-color: rgba(148,163,184,.2);
 }
@@ -97,23 +93,11 @@ hr {
    ========================================================= */
 @media (max-width: 768px) {
     
-    /* தலைப்புகளின் அளவைச் சிறிதாக்குதல் */
-    .hero-title {
-        font-size: 24px !important;
-        text-align: left;
-    }
-    
+    .hero-title { font-size: 24px !important; text-align: left; }
     h2 { font-size: 18px !important; }
 
-    .card h2, .card h3 {
-        font-size: 16px !important;
-        margin-bottom: 8px;
-    }
-    
-    .card p {
-        font-size: 13px !important;
-        line-height: 1.5;
-    }
+    .card h2, .card h3 { font-size: 16px !important; margin-bottom: 8px; }
+    .card p { font-size: 13px !important; line-height: 1.5; }
 
     /* மெட்ரிக்ஸ் (கார்டுகள்) ஒன்றன் கீழ் ஒன்றாக வர */
     [data-testid="column"] {
@@ -123,20 +107,21 @@ hr {
         margin-bottom: 8px;
     }
 
-    /* மெட்ரிக்ஸ் பாக்ஸ் அளவு */
+    /* Dashboard Metrics Center Fix */
     div[data-testid="stMetric"] {
         padding: 12px;
+        width: 100% !important;
+        text-align: center !important;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
     }
     
-    div[data-testid="stMetric"] label {
-        font-size: 13px !important;
-    }
-    
-    div[data-testid="stMetric"] div[data-testid="stMetricValue"] {
-        font-size: 24px !important;
-    }
+    div[data-testid="stMetric"] label { font-size: 13px !important; }
+    div[data-testid="stMetric"] div[data-testid="stMetricValue"] { font-size: 24px !important; text-align: center !important; }
 
-    /* சாட் இன்புட் - மொபைலில் சரியாக வேலை செய்ய */
+    /* சாட் இன்புட் */
     [data-testid="stChatInput"] {
         position: relative !important; 
         bottom: auto !important;
@@ -146,10 +131,9 @@ hr {
     }
 
     [data-testid="stChatInput"] textarea {
-        font-size: 16px !important; /* iOS-ல் auto-zoom ஆவதைத் தடுக்க */
+        font-size: 16px !important; 
     }
 
-    /* சைட்பார் அளவு */
     [data-testid="stSidebar"] {
         min-width: 260px !important;
     }
