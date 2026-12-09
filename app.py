@@ -322,26 +322,38 @@ if page == "Dashboard":
 
 
 # =========================================================
-# 2. AI CHAT (Clean UI with Voice Input)
+# 2. AI CHAT (Premium Neon UI)
 # =========================================================
 
 elif page == "AI Chat":
-    display_page_header("💬 AI Chat", "Interact with your intelligent AI research assistant.")
+    
+    # தலைப்பு பகுதி (Header)
+    st.markdown("""
+    <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 25px;">
+        <div style="font-size: 45px; filter: drop-shadow(0 0 15px #8b5cf6);">🧠</div>
+        <div>
+            <h1 style="margin: 0; font-family: 'Orbitron'; color: #fff; font-size: 26px; letter-spacing: 1px;">AI <span style="color: #8b5cf6;">Chat</span></h1>
+            <p style="margin: 0; color: #94a3b8; font-size: 13px;">Interact with your intelligent AI research assistant.</p>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
     if get_chat_model() is None:
         st.warning("AI service is not available. Check your API configuration.")
         st.stop()
 
-    # சாட் வரலாறு (Chat History) மட்டும் காட்டப்படுகிறது
-    display_chat_messages()
+    # Voice Input பகுதி (Neon Glowing Card)
+    st.markdown("""
+    <div class="chat-neon-card" style="text-align: center;">
+        <div style="font-size: 24px; color: #fff; margin-bottom: 5px;">💬 Voice Input</div>
+        <p style="color: #cbd5e1; font-size: 13px; margin-bottom: 20px;">Speak your question naturally...</p>
+    </div>
+    """, unsafe_allow_html=True)
 
-    st.divider()
-
-    # ==========================================
-    # Voice Input (பேசி கேட்பது)
-    # ==========================================
-    st.markdown("### 🎤 Voice Input")
-    audio_bytes = audio_recorder(text="Click to record", icon_size="2x", key="recorder")
+    # Voice Recorder Button
+    col1, col2, col3 = st.columns([1, 2, 1])
+    with col2:
+        audio_bytes = audio_recorder(text="", icon_size="2x", key="recorder")
     
     if audio_bytes:
         try:
@@ -361,10 +373,20 @@ elif page == "AI Chat":
         except Exception as e:
             st.error(f"Voice processing error: {e}")
 
-    # ==========================================
-    # Chat Input (தட்டச்சு செய்வது)
-    # ==========================================
-    prompt = st.chat_input("Ask AstraMind AI anything...")
+    # "OR" Divider
+    st.markdown("""
+    <div style="display: flex; align-items: center; justify-content: center; gap: 15px; margin: 25px 0; color: #64748b; font-size: 12px; font-weight: bold;">
+        <hr style="width: 30%; border-color: #334155; margin: 0;">
+        OR
+        <hr style="width: 30%; border-color: #334155; margin: 0;">
+    </div>
+    """, unsafe_allow_html=True)
+
+    # Chat History
+    display_chat_messages()
+
+    # Chat Input
+    prompt = st.chat_input("Type your question here...")
 
     if st.session_state.pending_prompt:
         prompt = st.session_state.pending_prompt
@@ -385,7 +407,7 @@ elif page == "AI Chat":
 
     st.divider()
     
-    # Save Chat மற்றும் Clear Chat பட்டன்கள்
+    # Save & Clear பட்டன்கள்
     col1, col2 = st.columns(2)
     with col1:
         if st.button("💾 Save Current Chat", use_container_width=True):
@@ -399,23 +421,50 @@ elif page == "AI Chat":
             st.session_state.messages = []
             st.rerun()
 
+    # AI Ready Badge
+    st.markdown("""
+    <div style="text-align: center; margin-top: 30px; padding-bottom: 20px;">
+        <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; padding: 8px 20px; border-radius: 30px; box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);">
+            <span style="height: 10px; width: 10px; background-color: #10b981; border-radius: 50%; display: inline-block; box-shadow: 0 0 10px #10b981;"></span>
+            <span style="color: #10b981; font-size: 13px; font-weight: 600;">AI Ready • Ask anything...</span>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
 
 # =========================================================
-# 3. DOCUMENTS
+# 3. DOCUMENTS (Neon UI)
 # =========================================================
 
 elif page == "Documents":
-    display_page_header("📄 Document Intelligence", "Upload, index and ask questions about your documents.")
+    # தலைப்பு பகுதி (Hero)
+    st.markdown("""
+    <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+        <div style="font-size: 40px; filter: drop-shadow(0 0 10px #3b82f6);">📄</div>
+        <div>
+            <h1 style="margin: 0; font-family: Orbitron; color: #fff; font-size: 24px;">Document <span style="color: #3b82f6;">Intelligence</span></h1>
+            <p style="margin: 0; color: #94a3b8; font-size: 12px;">Upload, index and ask questions about your documents.</p>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
     if get_rag() is None:
         st.warning("RAG service is unavailable.")
         st.stop()
 
-    st.markdown("### Upload Documents")
+    # Upload பகுதி (Neon Card)
+    st.markdown("""
+    <div class="neon-card" style="padding: 20px; text-align: center; border-color: #3b82f6;">
+        <h3 style="color: #fff; font-size: 18px; margin-bottom: 5px;">Upload Documents</h3>
+        <p style="color: #94a3b8; font-size: 12px; margin-bottom: 15px;">Upload PDF, DOCX, TXT or CSV files</p>
+    </div>
+    """, unsafe_allow_html=True)
+
     uploaded_files = st.file_uploader(
-        "Upload PDF, DOCX, TXT or CSV files",
+        "Drag & Drop your files here",
         type=["pdf", "docx", "txt", "csv"],
         accept_multiple_files=True,
+        label_visibility="collapsed"
     )
 
     if uploaded_files:
@@ -446,10 +495,15 @@ elif page == "Documents":
                 except Exception as error:
                     st.error(f"Document indexing error: {error}")
 
-    st.divider()
-    st.markdown("### 📚 Document Question Answering")
+    # Q&A பகுதி (Neon Card)
+    st.markdown("""
+    <div class="neon-card" style="padding: 20px; margin-top: 20px; border-color: #8b5cf6;">
+        <h3 style="color: #fff; font-size: 18px; margin-bottom: 5px;">Document Question Answering</h3>
+        <p style="color: #94a3b8; font-size: 12px; margin-bottom: 15px;">Ask a question about your indexed documents.</p>
+    </div>
+    """, unsafe_allow_html=True)
 
-    question = st.text_input("Ask a question about your indexed documents", placeholder="Example: Summarize the uploaded document.")
+    question = st.text_input("Ask a question", placeholder="Example: Summarize the uploaded document.", label_visibility="collapsed")
 
     if st.button("🔍 Search Documents", use_container_width=True):
         if not question.strip():
@@ -463,14 +517,14 @@ elif page == "Documents":
                         st.warning("No matching document information found.")
                     else:
                         answer = answer_with_context(get_chat_model(), question, results)
-                        st.markdown("### 🤖 AI Answer")
-                        st.markdown(extract_ai_text(answer))
-                        st.markdown("### 📌 Retrieved Sources")
-
-                        for index, result in enumerate(results):
-                            source = get_value(result, "source", get_value(result, "file_name", "Document"))
-                            content = get_value(result, "text", get_value(result, "content", str(result)))
-                            with st.expander(f"Source {index + 1}: {source}"):
+                        st.markdown("<h3 style='color: #3b82f6;'>🤖 AI Answer</h3>", unsafe_allow_html=True)
+                        st.info(extract_ai_text(answer))
+                        
+                        with st.expander("📌 Retrieved Sources"):
+                            for index, result in enumerate(results):
+                                source = get_value(result, "source", get_value(result, "file_name", "Document"))
+                                content = get_value(result, "text", get_value(result, "content", str(result)))
+                                st.markdown(f"**Source {index + 1}: {source}**")
                                 st.write(content)
             except Exception as error:
                 st.error(f"Document Q&A error: {error}")
