@@ -77,36 +77,38 @@ local_css(str(BASE_DIR / "frontend" / "style.css"))
 
 
 # =========================================================
-# SESSION STATE
+# SESSION STATE (முதன்மை மாறிகள்)
 # =========================================================
 
-DEFAULTS = {
-    "messages": [],
-    "current_chat_name": "AstraMind Chat",
-    "pending_prompt": None,
-    "indexed_files": [],
-    "knowledge_graph": None,
-    "selected_history": None,
-    "rag_resource": None,
-    "chat_model": None,
-    "embeddings": None,
-    "gemini_client": None,
-    "selected_page": "Dashboard", 
-}
+# 'selected_page' என்ற ஒரே மாறியை மட்டும் பயன்படுத்துவோம்
+if "selected_page" not in st.session_state:
+    st.session_state.selected_page = "Dashboard"
 
-for key, value in DEFAULTS.items():
-    if key not in st.session_state:
-        st.session_state[key] = value
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+if "current_chat_name" not in st.session_state:
+    st.session_state.current_chat_name = "AstraMind Chat"
+if "pending_prompt" not in st.session_state:
+    st.session_state.pending_prompt = None
+if "indexed_files" not in st.session_state:
+    st.session_state.indexed_files = []
+if "chat_model" not in st.session_state:
+    st.session_state.chat_model = None
+if "rag_resource" not in st.session_state:
+    st.session_state.rag_resource = None
+if "gemini_client" not in st.session_state:
+    st.session_state.gemini_client = None
+if "embeddings" not in st.session_state:
+    st.session_state.embeddings = None
 
 
 # =========================================================
 # HELPER FUNCTIONS
 # =========================================================
 
-# பக்கங்களை மாற்றுவதற்கான ஃபங்ஷன் (எரர் வராது)
+# Dashboard பட்டன்களுக்கான ஃபங்ஷன் (ரீஃப்ரெஷ் தேவையில்லை)
 def navigate_to(target_page):
     st.session_state.selected_page = target_page
-    st.rerun()
 
 def get_value(item, key, default=""):
     if isinstance(item, dict):
@@ -203,7 +205,7 @@ def generate_chat_response(question):
 
 
 # =========================================================
-# SIDEBAR NAVIGATION (சரிசெய்யப்பட்டது)
+# SIDEBAR NAVIGATION
 # =========================================================
 
 with st.sidebar:
@@ -211,16 +213,12 @@ with st.sidebar:
     st.caption("AUTONOMOUS RESEARCH INTELLIGENCE")
     st.divider()
 
-    # key பயன்படுத்தாமல் நேரடியாக மதிப்பைப் பெறுகிறோம்
-    selected_sidebar_page = st.radio(
+    # Sidebar மெனு (session_state உடன் நேரடியாக இணைக்கப்பட்டுள்ளது)
+    st.radio(
         "Navigation",
         ["Dashboard", "AI Chat", "Documents", "Research Discovery", "Knowledge Graph", "Chat History", "Settings"],
+        key="selected_page"
     )
-
-    # மெனு மாறினால் மட்டும் session_state-ஐ அப்டேட் செய்
-    if selected_sidebar_page != st.session_state.selected_page:
-        st.session_state.selected_page = selected_sidebar_page
-        st.rerun()
 
     st.divider()
     if st.session_state.chat_model is not None:
@@ -233,6 +231,7 @@ with st.sidebar:
 # INITIALIZE AI
 # =========================================================
 page = st.session_state.selected_page
+
 if page != "Settings":
     initialize_resources()
 
@@ -243,7 +242,6 @@ if page != "Settings":
 
 if page == "Dashboard":
     
-    # பெரிய தலைப்பு (Title)
     st.markdown("""
     <div style="text-align: center; margin-bottom: 30px;">
         <h1 style="font-family: 'Orbitron'; font-size: 42px; font-weight: 900; color: #ffffff; margin-bottom: 10px;">
@@ -253,7 +251,7 @@ if page == "Dashboard":
     </div>
     """, unsafe_allow_html=True)
 
-    # System Status (Neon Design)
+    # System Status
     if get_chat_model():
         st.markdown("""
         <div style="
@@ -319,18 +317,24 @@ if page == "Dashboard":
     with col1:
         if st.button("💬 AI Chat", use_container_width=True):
             navigate_to("AI Chat")
+            st.rerun()
         if st.button("📄 Documents", use_container_width=True):
             navigate_to("Documents")
+            st.rerun()
         if st.button("🕸️ Knowledge Graph", use_container_width=True):
             navigate_to("Knowledge Graph")
+            st.rerun()
             
     with col2:
         if st.button("🔍 Research Discovery", use_container_width=True):
             navigate_to("Research Discovery")
+            st.rerun()
         if st.button("🕒 Chat History", use_container_width=True):
             navigate_to("Chat History")
+            st.rerun()
         if st.button("⚙️ Settings", use_container_width=True):
             navigate_to("Settings")
+            st.rerun()
 
 
 # =========================================================
@@ -339,7 +343,6 @@ if page == "Dashboard":
 
 elif page == "AI Chat":
     
-    # 1. ஹெடர் பகுதி
     st.markdown("""
     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
         <div style="display: flex; align-items: center; gap: 12px;">
@@ -356,7 +359,6 @@ elif page == "AI Chat":
         st.warning("AI service is not available. Check your API configuration.")
         st.stop()
 
-    # 2. வெல்கம் கார்டு (Welcome Card)
     if len(st.session_state.messages) == 0:
         st.markdown("""
         <div class="welcome-card">
@@ -384,12 +386,10 @@ elif page == "AI Chat":
         </div>
         """, unsafe_allow_html=True)
 
-    # 3. சாட் வரலாறு
     display_chat_messages()
 
     st.markdown("<br>", unsafe_allow_html=True)
     
-    # 4. வாய்ஸ் இன்புட்
     col1, col2 = st.columns([1, 8])
     with col1:
         audio_bytes = audio_recorder(text="🎤", icon_size="1x", key="recorder")
@@ -410,7 +410,6 @@ elif page == "AI Chat":
         except Exception as e:
             st.error(f"Voice error: {e}")
 
-    # 5. சாட் இன்புட்
     prompt = st.chat_input("Type your question here...")
 
     if st.session_state.pending_prompt:
@@ -430,7 +429,6 @@ elif page == "AI Chat":
         st.session_state.messages.append({"role": "assistant", "content": answer})
         st.rerun()
 
-    # 6. கீழ் பகுதி (AI Ready Badge)
     st.markdown("""
     <div style="text-align: center; margin-top: 20px;">
         <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; padding: 6px 16px; border-radius: 30px; margin-bottom: 15px;">
@@ -519,6 +517,7 @@ elif page == "Chat History":
             msgs = load_chat(sel)
             st.session_state.messages = msgs
             navigate_to("AI Chat")
+            st.rerun()
 
 
 # =========================================================
