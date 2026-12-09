@@ -6,11 +6,14 @@ import io
 import streamlit as st
 from dotenv import load_dotenv
 
-# Voice Output (Text to Speech)
-from gtts import gTTS
+# Voice Recorder (Speech to Text)
+from audio_recorder_streamlit import audio_recorder
 
 # Google Gemini API
 from google.genai import types
+
+# Voice Output (Text to Speech)
+from gtts import gTTS
 
 from backend.config import (
     BASE_DIR,
@@ -289,21 +292,29 @@ elif page == "AI Chat":
             submit_button = st.form_submit_button(label="➤")
 
     # ==========================================
-    # 🎤 Voice Input (சரிசெய்யப்பட்டது - st.audio_input)
+    # 🎤 Voice Input (புதிய அழகான டிசைன்)
     # ==========================================
-    st.markdown("<p style='color: #8b92a5; font-size: 12px; margin-top: 10px;'>🎤 Voice Input (Record your question)</p>", unsafe_allow_html=True)
+    st.markdown("<p style='color: #8b92a5; font-size: 14px; margin-top: 15px; margin-bottom: 5px;'>🎤 Voice Input (Click to speak)</p>", unsafe_allow_html=True)
     
-    # Streamlit-ன் இயல்பான ஆடியோ இன்புட் (மொபைலில் நிச்சயம் வேலை செய்யும்)
-    audio_value = st.audio_input("Record a voice message", label_visibility="collapsed")
+    # audio_recorder_streamlit பயன்படுத்தி பேசும் வசதி
+    audio_bytes = audio_recorder(
+        text="",
+        recording_color="#e8b62c",
+        neutral_color="#5c3cff",
+        icon_name="microphone",
+        icon_size="2x",
+        key="voice_recorder"
+    )
     
-    if audio_value:
+    if audio_bytes:
         try:
-            with st.spinner("Transcribing voice..."):
+            with st.spinner("Transcribing your voice..."):
+                # ஆடியோவை Gemini மூலம் உரையாக மாற்றுதல்
                 response = get_gemini_client().models.generate_content(
                     model="gemini-1.5-flash",
                     contents=[
                         "Transcribe this audio to text accurately. Only return the transcription.",
-                        types.Part.from_bytes(data=audio_value.getvalue(), mime_type="audio/wav")
+                        types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav")
                     ]
                 )
                 voice_prompt = response.text.strip()
