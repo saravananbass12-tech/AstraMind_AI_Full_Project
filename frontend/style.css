@@ -4,9 +4,12 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Orbitron:wght@400;700;900&display=swap');
 
-/* மெனு மற்றும் ஃபூட்டரை மறைத்தல் */
+/* மெனு மற்றும் ஃபூட்டரை மறைத்தல் (ஆனால் ஹெடரை மறைக்கக் கூடாது) */
 #MainMenu, footer { visibility: hidden; }
-header { background: transparent !important; }
+header { 
+    background: transparent !important; 
+    box-shadow: none !important;
+}
 
 /* =========================================================
    🎯 மெனு ஐகான் (>>) வெள்ளை நிறமாக மாற்றுதல் (வலுவான CSS)
@@ -61,7 +64,6 @@ p, label, span { color: #cbd5e1; }
 /* =========================================================
    🎯 சாட் மெசேஜ் வடிவமைப்பு (Chat Message Formatting)
    ========================================================= */
-
 [data-testid="stChatMessage"] {
     background-color: transparent !important;
     border: none !important;
