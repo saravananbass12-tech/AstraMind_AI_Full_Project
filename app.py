@@ -123,6 +123,7 @@ def generate_chat_response(question):
 def play_text_to_speech(text):
     """AI பதிலை ஆடியோவாக மாற்றி இயக்கும் ஃபங்ஷன்"""
     try:
+        # lang='ta' என்று மாற்றினால் தமிழில் பேசும்
         tts = gTTS(text=text, lang='en', slow=False)
         audio_fp = io.BytesIO()
         tts.write_to_fp(audio_fp)
@@ -253,6 +254,7 @@ elif page == "AI Chat":
         st.warning("AI service is not available.")
         st.stop()
 
+    # வெல்கம் கார்டு
     if len(st.session_state.messages) == 0:
         st.markdown("""
         <div class="welcome-card">
@@ -267,31 +269,18 @@ elif page == "AI Chat":
         </div>
         """, unsafe_allow_html=True)
 
-    # Chat History
+    # சாட் வரலாறு
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
             if message["role"] == "assistant":
                 play_text_to_speech(message["content"])
 
-    st.markdown("<br>", unsafe_allow_html=True)
-    
-    # 🎯 ChatGPT Style Chat Input
-    with st.form(key="chat_form", clear_on_submit=True):
-        col1, col2 = st.columns([8, 1])
-        with col1:
-            user_input = st.text_input("Message", placeholder="Ask AstraMind...", label_visibility="collapsed")
-        with col2:
-            submit_button = st.form_submit_button(label="➤")
+    # 🎯 Native Chat Input (மொபைலில் சரியாக வேலை செய்யும்)
+    prompt = st.chat_input("Ask AstraMind...")
 
     # இன்புட் செயலாக்கம்
-    prompt = st.session_state.pending_prompt
-    if submit_button and user_input:
-        prompt = user_input
-
     if prompt:
-        st.session_state.pending_prompt = None
-        
         # யூசர் மெசேஜ்
         st.session_state.messages.append({"role": "user", "content": prompt})
         with st.chat_message("user"):
