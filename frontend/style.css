@@ -120,7 +120,7 @@ p, label, span { color: #cbd5e1; }
 }
 
 /* =========================================================
-   🎯 Native Chat Input (திரையின் கீழே நிலையாக)
+   🎯 Native Chat Input (திரையின் கீழே நிலையாக, சற்று மேலே)
    ========================================================= */
 [data-testid="stChatInput"] {
     background-color: #ffffff !important;
@@ -130,7 +130,7 @@ p, label, span { color: #cbd5e1; }
     
     /* திரையின் கீழே நிலையாக வைக்க */
     position: fixed !important;
-    bottom: 20px !important;
+    bottom: 40px !important; /* இங்கே கீழ் விளிம்பிலிருந்து தூரம் அதிகரிக்கப்பட்டுள்ளது */
     left: 50% !important;
     transform: translateX(-50%) !important;
     width: 90% !important; 
@@ -147,7 +147,7 @@ p, label, span { color: #cbd5e1; }
     color: #888888 !important;
 }
 
-/* ✅ சிவப்பு நிற அனுப்பும் பட்டனை நீல நிற வட்டமாக மாற்றுதல் */
+/* ✅ அனுப்பும் பட்டனை நீல நிற வட்டமாக மாற்றுதல் */
 [data-testid="stChatInput"] button {
     background-color: #0066ff !important;
     color: white !important;
@@ -190,10 +190,13 @@ p, label, span { color: #cbd5e1; }
         min-width: 100% !important;
         margin-bottom: 8px;
     }
+    
+    /* மொபைலில் சாட் பெட்டி இன்னும் சற்று மேலே */
     [data-testid="stChatInput"] {
         width: 95% !important;
-        bottom: 15px !important;
+        bottom: 30px !important; 
     }
+    
     [data-testid="stSidebar"] {
         min-width: 260px !important;
     }
