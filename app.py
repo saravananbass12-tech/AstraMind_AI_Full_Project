@@ -92,7 +92,6 @@ DEFAULTS = {
     "embeddings": None,
     "gemini_client": None,
     "selected_page": "Dashboard", 
-    "sidebar_nav": "Dashboard", # Sidebar மெனுவிற்கான தனி மாறி
 }
 
 for key, value in DEFAULTS.items():
@@ -104,14 +103,10 @@ for key, value in DEFAULTS.items():
 # HELPER FUNCTIONS
 # =========================================================
 
-# Sidebar-ல் மெனு மாறும்போது இயங்கும் பங்ஷன்
-def sidebar_nav_callback():
-    st.session_state.selected_page = st.session_state.sidebar_nav
-
-# Dashboard பட்டன்களுக்கான ஃபங்ஷன்
+# பக்கங்களை மாற்றுவதற்கான ஃபங்ஷன் (எரர் வராது)
 def navigate_to(target_page):
     st.session_state.selected_page = target_page
-    st.session_state.sidebar_nav = target_page 
+    st.rerun()
 
 def get_value(item, key, default=""):
     if isinstance(item, dict):
@@ -208,7 +203,7 @@ def generate_chat_response(question):
 
 
 # =========================================================
-# SIDEBAR NAVIGATION
+# SIDEBAR NAVIGATION (சரிசெய்யப்பட்டது)
 # =========================================================
 
 with st.sidebar:
@@ -216,13 +211,16 @@ with st.sidebar:
     st.caption("AUTONOMOUS RESEARCH INTELLIGENCE")
     st.divider()
 
-    # on_change மூலம் மெனுவை மாற்றுதல் (எரர் வராது)
-    st.radio(
+    # key பயன்படுத்தாமல் நேரடியாக மதிப்பைப் பெறுகிறோம்
+    selected_sidebar_page = st.radio(
         "Navigation",
         ["Dashboard", "AI Chat", "Documents", "Research Discovery", "Knowledge Graph", "Chat History", "Settings"],
-        key="sidebar_nav",
-        on_change=sidebar_nav_callback 
     )
+
+    # மெனு மாறினால் மட்டும் session_state-ஐ அப்டேட் செய்
+    if selected_sidebar_page != st.session_state.selected_page:
+        st.session_state.selected_page = selected_sidebar_page
+        st.rerun()
 
     st.divider()
     if st.session_state.chat_model is not None:
