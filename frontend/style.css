@@ -1,5 +1,5 @@
 /* =========================================================
-   AstraMind AI - Premium Neon & ChatGPT Style CSS
+   AstraMind AI - Premium Neon & Mobile Responsive CSS
    ========================================================= */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Orbitron:wght@400;700;900&display=swap');
@@ -30,7 +30,7 @@ header {
 
 .block-container {
     padding-top: 1.5rem;
-    padding-bottom: 5rem; 
+    padding-bottom: 2rem; 
     max-width: 100%;
     padding-left: 1rem; 
     padding-right: 1rem;
@@ -147,68 +147,34 @@ p, label, span {
 }
 
 /* =========================================================
-   🎯 ChatGPT Style Chat Input (வெள்ளை நிற வட்டமான பெட்டி)
+   🎯 ChatGPT Style Chat Input & Voice Input (Desktop)
    ========================================================= */
 
-/* பார்ம் கன்டெய்னரை வெள்ளை பெட்டியாக மாற்றுதல் */
-[data-testid="stForm"] {
+/* வெள்ளை நிற சாட் இன்புட் பெட்டி */
+[data-testid="stTextInput"] input {
     background-color: #ffffff !important;
-    border-radius: 30px !important;
-    padding: 5px 10px !important;
+    color: #000000 !important;
+    border-radius: 20px !important;
     border: 1px solid #e2e8f0 !important;
+    padding: 12px 20px !important;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1) !important;
-    display: flex;
-    align-items: center;
-    margin-top: 20px;
 }
 
-/* பார்ம்-க்குள் உள்ள டெக்ஸ்ட் இன்புட் */
-[data-testid="stForm"] input {
-    background: transparent !important;
-    border: none !important;
-    color: #000000 !important; /* கருப்பு எழுத்துக்கள் */
-    font-size: 16px !important;
-    padding: 10px !important;
-    box-shadow: none !important;
-}
-[data-testid="stForm"] input::placeholder {
-    color: #888888 !important;
-}
-
-/* பார்ம் பட்டன் (அனுப்பும் ஐகான் - நீல நிற வட்டம்) */
-[data-testid="stForm"] button {
+/* நீல நிற அனுப்பும் பட்டன் */
+button[kind="secondary"] {
     background: #0066ff !important;
     color: white !important;
     border-radius: 50% !important;
     width: 45px !important;
     height: 45px !important;
     padding: 0 !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     border: none !important;
-    box-shadow: 0 2px 10px rgba(0, 102, 255, 0.3) !important;
     font-size: 20px !important;
 }
 
-/* பார்ம் லேபிள்களை மறைத்தல் */
-[data-testid="stForm"] label { display: none !important; }
-
-/* =========================================================
-   வாய்ஸ் இன்புட் (Audio Recorder)
-   ========================================================= */
-[data-testid="stAudioRecorder"] {
-    display: flex;
-    justify-content: flex-start;
-    margin-top: 10px;
-}
-[data-testid="stAudioRecorder"] button {
+/* வாய்ஸ் இன்புட் (Audio Input) */
+[data-testid="stAudioInput"] {
     background: transparent !important;
-    border: 1px solid #5c3cff !important;
-    color: #5c3cff !important;
-    border-radius: 20px !important;
-    padding: 8px 16px !important;
-    font-weight: 600 !important;
 }
 
 /* =========================================================
@@ -245,10 +211,24 @@ p, label, span {
         margin-bottom: 8px;
     }
 
-    /* சாட் ஃபார்ம் மொபைலில் */
-    [data-testid="stForm"] {
-        border-radius: 25px !important;
-        padding: 5px !important;
+    /* மொபைலில் சாட் இன்புட் மற்றும் வாய்ஸ் இன்புட் */
+    [data-testid="stTextInput"] input {
+        border-radius: 15px !important;
+        padding: 10px 15px !important;
+        font-size: 14px !important;
+    }
+
+    /* அனுப்பும் பட்டன் */
+    button[kind="secondary"] {
+        width: 40px !important;
+        height: 40px !important;
+        border-radius: 50% !important;
+    }
+
+    /* வாய்ஸ் இன்புட் ஐகான் */
+    [data-testid="stAudioInput"] {
+        display: flex;
+        justify-content: center;
     }
 
     [data-testid="stSidebar"] {
