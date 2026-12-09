@@ -123,7 +123,7 @@ p, label, span { color: #cbd5e1; }
    🎯 Native Chat Input (திரையின் கீழே நிலையாக)
    ========================================================= */
 [data-testid="stChatInput"] {
-    background-color: #ffffff !important; /* வெள்ளை பின்னணி */
+    background-color: #ffffff !important;
     border: 1px solid #5c3cff !important;
     border-radius: 30px !important;
     box-shadow: 0 4px 15px rgba(92, 60, 255, 0.2) !important;
@@ -139,12 +139,24 @@ p, label, span { color: #cbd5e1; }
 }
 
 [data-testid="stChatInput"] textarea {
-    color: #000000 !important; /* கருப்பு எழுத்துக்கள் */
+    color: #000000 !important;
     background-color: #ffffff !important;
     font-size: 16px !important;
 }
 [data-testid="stChatInput"] textarea::placeholder {
     color: #888888 !important;
+}
+
+/* ✅ சிவப்பு நிற அனுப்பும் பட்டனை நீல நிற வட்டமாக மாற்றுதல் */
+[data-testid="stChatInput"] button {
+    background-color: #0066ff !important;
+    color: white !important;
+    border-radius: 50% !important;
+    border: none !important;
+    box-shadow: 0 2px 10px rgba(0, 102, 255, 0.3) !important;
+}
+[data-testid="stChatInput"] button:hover {
+    background-color: #0052cc !important;
 }
 
 /* =========================================================
