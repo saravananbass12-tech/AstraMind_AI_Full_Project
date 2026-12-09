@@ -91,6 +91,7 @@ DEFAULTS = {
     "chat_model": None,
     "embeddings": None,
     "gemini_client": None,
+    "selected_page": "Dashboard", # முதல் பக்கத்தை Dashboard ஆக அமைக்க
 }
 
 for key, value in DEFAULTS.items():
@@ -101,6 +102,10 @@ for key, value in DEFAULTS.items():
 # =========================================================
 # HELPER FUNCTIONS
 # =========================================================
+
+# மெனு மாற்றுவதற்கான Callback Function (Streamlit Error-ஐத் தவிர்க்க)
+def change_page(page_name):
+    st.session_state["selected_page"] = page_name
 
 def get_value(item, key, default=""):
     if isinstance(item, dict):
@@ -217,7 +222,8 @@ with st.sidebar:
     st.caption("AUTONOMOUS RESEARCH INTELLIGENCE")
     st.divider()
 
-    page = st.radio(
+    # Sidebar மெனு
+    st.radio(
         "Navigation",
         [
             "Dashboard",
@@ -247,6 +253,9 @@ with st.sidebar:
 # =========================================================
 # INITIALIZE AI RESOURCES
 # =========================================================
+
+# Sidebar-ல் எந்தப் பக்கம் தேர்ந்தெடுக்கப்பட்டுள்ளதோ அதை page மாறிக்கொள்ளும்
+page = st.session_state.selected_page
 
 if page != "Settings":
     initialize_resources()
@@ -295,35 +304,21 @@ if page == "Dashboard":
     
     col1, col2, col3 = st.columns(3)
     with col1:
-        if st.button("📁\nDashboard", use_container_width=True):
-            st.session_state.selected_page = "Dashboard"
-            st.rerun()
+        st.button("📁\nDashboard", use_container_width=True, on_click=change_page, args=("Dashboard",))
     with col2:
-        if st.button("💬\nAI Chat", use_container_width=True):
-            st.session_state.selected_page = "AI Chat"
-            st.rerun()
+        st.button("💬\nAI Chat", use_container_width=True, on_click=change_page, args=("AI Chat",))
     with col3:
-        if st.button("📄\nDocuments", use_container_width=True):
-            st.session_state.selected_page = "Documents"
-            st.rerun()
+        st.button("📄\nDocuments", use_container_width=True, on_click=change_page, args=("Documents",))
 
     col4, col5, col6, col7 = st.columns(4)
     with col4:
-        if st.button("🔍\nResearch", use_container_width=True):
-            st.session_state.selected_page = "Research Discovery"
-            st.rerun()
+        st.button("🔍\nResearch", use_container_width=True, on_click=change_page, args=("Research Discovery",))
     with col5:
-        if st.button("🕸️\nGraph", use_container_width=True):
-            st.session_state.selected_page = "Knowledge Graph"
-            st.rerun()
+        st.button("🕸️\nGraph", use_container_width=True, on_click=change_page, args=("Knowledge Graph",))
     with col6:
-        if st.button("🕒\nHistory", use_container_width=True):
-            st.session_state.selected_page = "Chat History"
-            st.rerun()
+        st.button("🕒\nHistory", use_container_width=True, on_click=change_page, args=("Chat History",))
     with col7:
-        if st.button("⚙️\nSettings", use_container_width=True):
-            st.session_state.selected_page = "Settings"
-            st.rerun()
+        st.button("⚙️\nSettings", use_container_width=True, on_click=change_page, args=("Settings",))
 
 
 # =========================================================
