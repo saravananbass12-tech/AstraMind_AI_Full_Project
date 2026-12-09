@@ -4,13 +4,22 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Orbitron:wght@400;700;900&display=swap');
 
-/* மெனு மற்றும் ஃபூட்டரை மறைத்தல் (ஆனால் ஹெடரை மறைக்கக் கூடாது - மொபைல் மெனுவிற்காக) */
+/* மெனு மற்றும் ஃபூட்டரை மறைத்தல் */
 #MainMenu, footer {
     visibility: hidden;
 }
 
 header {
     background: transparent !important;
+}
+
+/* மெனு ஐகான் (>>) வெள்ளை நிறமாக மாற்றுதல் */
+[data-testid="collapsedControl"] {
+    color: #ffffff !important;
+}
+[data-testid="collapsedControl"] svg {
+    fill: #ffffff !important;
+    stroke: #ffffff !important;
 }
 
 /* முழு ஆப்பின் பின்னணி */
@@ -162,6 +171,7 @@ hr {
     box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3) !important;
     transition: all 0.3s ease;
     width: 100%;
+    font-size: 16px !important;
 }
 
 .stButton > button:hover {
@@ -171,19 +181,8 @@ hr {
 }
 
 /* =========================================================
-   AI CHAT - Premium Neon Styles
+   AI CHAT - Premium Styles
    ========================================================= */
-.chat-neon-card {
-    background: linear-gradient(145deg, rgba(15, 23, 42, 0.8), rgba(30, 41, 59, 0.6));
-    border-radius: 20px;
-    padding: 25px;
-    border: 1px solid rgba(139, 92, 246, 0.4);
-    box-shadow: 0 0 25px rgba(139, 92, 246, 0.15), inset 0 0 15px rgba(139, 92, 246, 0.1);
-    backdrop-filter: blur(10px);
-    margin-bottom: 10px;
-}
-
-/* Audio Recorder பட்டனை நியான் வட்டமாக மாற்றுதல் */
 [data-testid="stAudioRecorder"] {
     display: flex;
     justify-content: center;
@@ -202,17 +201,19 @@ hr {
     box-shadow: 0 0 40px rgba(139, 92, 246, 0.8) !important;
 }
 
-/* Chat Input (தட்டச்சு செய்யும் பெட்டி) - நியான் டிசைன் */
+/* Chat Input (வெள்ளை பின்னணி, கருப்பு எழுத்து) */
 [data-testid="stChatInput"] {
-    background: #111424 !important;
-    border: 1px solid #2d3142 !important;
+    background: #ffffff !important;
+    border: 1px solid #5c3cff !important;
     border-radius: 20px !important;
-    box-shadow: 0 0 20px rgba(92, 60, 255, 0.15) !important;
+    box-shadow: 0 0 15px rgba(92, 60, 255, 0.2) !important;
     margin-top: 10px;
 }
 [data-testid="stChatInput"] textarea {
-    color: #fff !important;
-    font-size: 14px !important;
+    color: #000000 !important;
+    background-color: #ffffff !important;
+    font-size: 16px !important;
+    font-weight: 500 !important;
 }
 
 /* =========================================================
