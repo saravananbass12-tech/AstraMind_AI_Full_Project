@@ -103,6 +103,11 @@ for key, value in DEFAULTS.items():
 # HELPER FUNCTIONS
 # =========================================================
 
+# பக்கங்களை மாற்றுவதற்கான ஃபங்ஷன்
+def navigate_to(target_page):
+    st.session_state.selected_page = target_page
+    st.rerun()
+
 def get_value(item, key, default=""):
     if isinstance(item, dict):
         return item.get(key, default)
@@ -313,25 +318,19 @@ if page == "Dashboard":
     col1, col2 = st.columns(2)
     with col1:
         if st.button("💬 AI Chat", use_container_width=True):
-            st.session_state.selected_page = "AI Chat"
-            st.rerun()
+            navigate_to("AI Chat")
         if st.button("📄 Documents", use_container_width=True):
-            st.session_state.selected_page = "Documents"
-            st.rerun()
+            navigate_to("Documents")
         if st.button("🕸️ Knowledge Graph", use_container_width=True):
-            st.session_state.selected_page = "Knowledge Graph"
-            st.rerun()
+            navigate_to("Knowledge Graph")
             
     with col2:
         if st.button("🔍 Research Discovery", use_container_width=True):
-            st.session_state.selected_page = "Research Discovery"
-            st.rerun()
+            navigate_to("Research Discovery")
         if st.button("🕒 Chat History", use_container_width=True):
-            st.session_state.selected_page = "Chat History"
-            st.rerun()
+            navigate_to("Chat History")
         if st.button("⚙️ Settings", use_container_width=True):
-            st.session_state.selected_page = "Settings"
-            st.rerun()
+            navigate_to("Settings")
 
 
 # =========================================================
@@ -519,8 +518,7 @@ elif page == "Chat History":
         if st.button("📂 Load Conversation", use_container_width=True):
             msgs = load_chat(sel)
             st.session_state.messages = msgs
-            st.session_state.selected_page = "AI Chat"
-            st.rerun()
+            navigate_to("AI Chat")
 
 
 # =========================================================
