@@ -1,257 +1,108 @@
-/* =========================================================
-   AstraMind AI - Premium Neon & ChatGPT Style CSS
-   ========================================================= */
-
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Orbitron:wght@400;700;900&display=swap');
 
-/* மெனு மற்றும் ஃபூட்டரை மறைத்தல் */
-#MainMenu, footer {
-    visibility: hidden;
-}
-header {
-    background: transparent !important;
-}
+#MainMenu, footer { visibility: hidden; }
+header { background: transparent !important; }
 
-/* மெனு ஐகான் (>>) வெள்ளை நிறமாக மாற்றுதல் */
-[data-testid="collapsedControl"] {
-    color: #ffffff !important;
-}
-[data-testid="collapsedControl"] svg {
-    fill: #ffffff !important;
-    stroke: #ffffff !important;
-}
+[data-testid="collapsedControl"] { color: #ffffff !important; }
+[data-testid="collapsedControl"] svg { fill: #ffffff !important; stroke: #ffffff !important; }
 
-/* முழு ஆப்பின் பின்னணி */
 .stApp {
     background: #050814;
     color: #e2e8f0;
     font-family: 'Inter', sans-serif;
 }
 
+/* சாட் இன்புட் கீழே இருப்பதால், அதற்கு இடம் கொடுக்க */
 .block-container {
-    padding-top: 1.5rem;
-    padding-bottom: 5rem; 
+    padding-top: 1rem;
+    padding-bottom: 120px; /* கீழே உள்ள இன்புட்டிற்கு இடம் */
     max-width: 100%;
     padding-left: 1rem; 
     padding-right: 1rem;
 }
 
-/* சைட்பார் (Sidebar) வடிவமைப்பு */
 [data-testid="stSidebar"] {
     background: linear-gradient(180deg, #0a0f1f 0%, #050814 100%);
     border-right: 1px solid #1e293b;
 }
-[data-testid="stSidebar"] h1 {
-    color: #60a5fa;
-    font-family: 'Orbitron', sans-serif;
-}
+[data-testid="stSidebar"] h1 { color: #60a5fa; font-family: 'Orbitron', sans-serif; }
 
-/* எழுத்துருக்கள் */
-h1, h2, h3 {
-    color: #f8fafc;
-    font-family: 'Orbitron', sans-serif;
-}
-p, label, span {
-    color: #cbd5e1;
-}
+h1, h2, h3 { color: #f8fafc; font-family: 'Orbitron', sans-serif; }
+p, li, span { color: #cbd5e1; font-size: 15px; line-height: 1.6; }
 
-/* =========================================================
-   நியான் கார்டுகள் (Neon Cards)
-   ========================================================= */
+/* நியான் கார்டுகள் */
 .neon-card, .welcome-card {
     background: linear-gradient(145deg, rgba(15, 23, 42, 0.9), rgba(2, 6, 23, 0.8));
     border-radius: 20px;
     padding: 20px;
     margin-bottom: 15px;
     border: 1px solid rgba(59, 130, 246, 0.4);
-    box-shadow: 0 0 20px rgba(59, 130, 246, 0.15), inset 0 0 10px rgba(59, 130, 246, 0.1);
-    backdrop-filter: blur(12px);
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.15);
 }
 
-.neon-card h2, .neon-card h3, .welcome-card h3 {
-    color: #60a5fa;
-    font-family: 'Orbitron', sans-serif;
-    font-size: 18px;
-    letter-spacing: 1px;
-}
-.neon-card p, .welcome-card p {
-    color: #94a3b8;
-    font-size: 13px;
-}
-
-/* Options Grid (AI Chat-ல் உள்ள கார்டுகள்) */
-.option-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-top: 15px;
-}
-.option-item {
-    background: #111424;
+/* AI மெசேஜ் டிசைன் (நீளமான பதில்களுக்கு) */
+[data-testid="stChatMessage"] {
+    background: rgba(30, 41, 59, 0.4) !important;
+    border-radius: 15px;
     padding: 15px;
-    border-radius: 12px;
-    border: 1px solid #1e2235;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    cursor: pointer;
-    transition: 0.3s;
-}
-.option-item:hover {
-    background: #1c2136;
-    border-color: #5c3cff;
-}
-.option-title {
-    color: #ffffff;
-    font-size: 13px;
-    font-weight: 600;
-}
-.option-desc {
-    color: #8b92a5;
-    font-size: 11px;
-    line-height: 1.3;
+    margin-bottom: 10px;
+    border: 1px solid #1e293b;
 }
 
-/* System Status Bar */
-.status-bar {
-    background: linear-gradient(90deg, rgba(6, 78, 59, 0.5), rgba(6, 78, 59, 0.1));
-    border: 1px solid #10b981;
-    border-radius: 50px;
-    padding: 12px 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
-    margin-bottom: 20px;
+/* மார்க் டவுன் தலைப்புகள் மற்றும் லிஸ்ட்கள் */
+[data-testid="stChatMessage"] h1, 
+[data-testid="stChatMessage"] h2, 
+[data-testid="stChatMessage"] h3 {
+    font-size: 18px !important;
+    color: #60a5fa !important;
+    margin-top: 15px !important;
+    margin-bottom: 8px !important;
 }
+[data-testid="stChatMessage"] ul { margin-top: 5px; margin-bottom: 10px; }
+[data-testid="stChatMessage"] li { margin-bottom: 5px; }
 
 /* =========================================================
-   பட்டன்கள் (Global Buttons)
+   🎯 சாட் இன்புட் பெட்டி (திரையின் கீழே நிலையாக இருக்கும்)
    ========================================================= */
-.stButton > button {
-    background: linear-gradient(90deg, #1e3a8a, #3b82f6) !important;
-    color: white !important;
-    border-radius: 15px !important;
-    border: 1px solid #60a5fa !important;
-    padding: 12px !important;
-    font-weight: 600 !important;
-    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3) !important;
-    transition: all 0.3s ease;
-    width: 100%;
-    font-size: 16px !important;
-}
-.stButton > button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.5) !important;
-    background: linear-gradient(90deg, #1d4ed8, #2563eb) !important;
+.chat-input-container {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #0b1121;
+    padding: 15px;
+    border-top: 1px solid #1e293b;
+    z-index: 9999;
 }
 
-/* =========================================================
-   🎯 ChatGPT Style Chat Input (வெள்ளை நிற வட்டமான பெட்டி)
-   ========================================================= */
-
-/* பார்ம் கன்டெய்னரை வெள்ளை பெட்டியாக மாற்றுதல் */
-[data-testid="stForm"] {
+/* வெள்ளை நிற சாட் இன்புட் */
+[data-testid="stTextInput"] input {
     background-color: #ffffff !important;
-    border-radius: 30px !important;
-    padding: 5px 10px !important;
-    border: 1px solid #e2e8f0 !important;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1) !important;
-    display: flex;
-    align-items: center;
-    margin-top: 20px;
-}
-
-/* பார்ம்-க்குள் உள்ள டெக்ஸ்ட் இன்புட் */
-[data-testid="stForm"] input {
-    background: transparent !important;
+    color: #000000 !important;
+    border-radius: 25px !important;
     border: none !important;
-    color: #000000 !important; /* கருப்பு எழுத்துக்கள் */
-    font-size: 16px !important;
-    padding: 10px !important;
-    box-shadow: none !important;
-}
-[data-testid="stForm"] input::placeholder {
-    color: #888888 !important;
+    padding: 12px 20px !important;
+    font-size: 15px !important;
+    height: 50px !important;
 }
 
-/* பார்ம் பட்டன் (அனுப்பும் ஐகான் - நீல நிற வட்டம்) */
-[data-testid="stForm"] button {
+/* நீல நிற அனுப்பும் பட்டன் */
+[data-testid="stButton"] button {
     background: #0066ff !important;
     color: white !important;
     border-radius: 50% !important;
-    width: 45px !important;
-    height: 45px !important;
+    width: 50px !important;
+    height: 50px !important;
     padding: 0 !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     border: none !important;
-    box-shadow: 0 2px 10px rgba(0, 102, 255, 0.3) !important;
     font-size: 20px !important;
+    box-shadow: 0 0 15px rgba(0, 102, 255, 0.4) !important;
 }
 
-/* பார்ம் லேபிள்களை மறைத்தல் */
-[data-testid="stForm"] label { display: none !important; }
+/* ஆடியோ பிளேயர் சிறியதாக */
+audio { height: 30px !important; width: 100% !important; margin-top: 5px; }
 
-/* =========================================================
-   வாய்ஸ் இன்புட் (Audio Recorder)
-   ========================================================= */
-[data-testid="stAudioRecorder"] {
-    display: flex;
-    justify-content: flex-start;
-    margin-top: 10px;
-}
-[data-testid="stAudioRecorder"] button {
-    background: transparent !important;
-    border: 1px solid #5c3cff !important;
-    color: #5c3cff !important;
-    border-radius: 20px !important;
-    padding: 8px 16px !important;
-    font-weight: 600 !important;
-}
-
-/* =========================================================
-   உள்ளீட்டுப் பெட்டிகள் (Text Inputs - Documents)
-   ========================================================= */
-.stTextInput > div > div > input {
-    background: rgba(15, 23, 42, 0.8) !important;
-    border: 1px solid #3b82f6 !important;
-    border-radius: 15px !important;
-    color: #fff !important;
-    padding: 15px !important;
-    box-shadow: 0 0 10px rgba(59, 130, 246, 0.2) !important;
-}
-
-/* File Uploader Box */
-[data-testid="stFileUploader"] {
-    background: rgba(15, 23, 42, 0.5) !important;
-    border: 2px dashed #3b82f6 !important;
-    border-radius: 20px !important;
-    padding: 20px !important;
-}
-
-/* =========================================================
-   📱 மொபைல் திரைக்கு ஏற்ப மாறும் டிசைன் (Media Query)
-   ========================================================= */
 @media (max-width: 768px) {
-    h2 { font-size: 18px !important; }
-    
-    /* மெட்ரிக்ஸ் (கார்டுகள்) ஒன்றன் கீழ் ஒன்றாக வர */
-    [data-testid="column"] {
-        width: 100% !important;
-        flex: 1 1 100% !important;
-        min-width: 100% !important;
-        margin-bottom: 8px;
-    }
-
-    /* சாட் ஃபார்ம் மொபைலில் */
-    [data-testid="stForm"] {
-        border-radius: 25px !important;
-        padding: 5px !important;
-    }
-
-    [data-testid="stSidebar"] {
-        min-width: 260px !important;
-    }
+    [data-testid="column"] { padding: 0 4px !important; }
+    [data-testid="stSidebar"] { min-width: 260px !important; }
 }
