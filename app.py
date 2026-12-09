@@ -6,12 +6,11 @@ import io
 import streamlit as st
 from dotenv import load_dotenv
 
-# Voice Input (Speech to Text)
-from audio_recorder_streamlit import audio_recorder
-from google.genai import types
-
 # Voice Output (Text to Speech)
 from gtts import gTTS
+
+# Google Gemini API
+from google.genai import types
 
 from backend.config import (
     BASE_DIR,
@@ -127,6 +126,7 @@ def generate_chat_response(question):
 def play_text_to_speech(text):
     """AI பதிலை ஆடியோவாக மாற்றி இயக்கும் ஃபங்ஷன்"""
     try:
+        # lang='ta' என்று மாற்றினால் தமிழில் பேசும்
         tts = gTTS(text=text, lang='en', slow=False)
         audio_fp = io.BytesIO()
         tts.write_to_fp(audio_fp)
@@ -237,7 +237,7 @@ if page == "Dashboard":
             st.rerun()
 
 # =========================================================
-# 2. AI CHAT (ChatGPT Style Input)
+# 2. AI CHAT (ChatGPT Style Input & Voice Input)
 # =========================================================
 
 elif page == "AI Chat":
@@ -288,20 +288,32 @@ elif page == "AI Chat":
         with col2:
             submit_button = st.form_submit_button(label="➤")
 
-    # Voice Input (பார்ம்-க்கு வெளியே)
-    st.markdown("<p style='color: #8b92a5; font-size: 12px; margin-top: 10px;'>🎤 Voice Input</p>", unsafe_allow_html=True)
-    audio_bytes = audio_recorder(text="Click to record", icon_size="1x", key="recorder")
+    # ==========================================
+    # 🎤 Voice Input (சரிசெய்யப்பட்டது - st.audio_input)
+    # ==========================================
+    st.markdown("<p style='color: #8b92a5; font-size: 12px; margin-top: 10px;'>🎤 Voice Input (Record your question)</p>", unsafe_allow_html=True)
     
-    if audio_bytes:
+    # Streamlit-ன் இயல்பான ஆடியோ இன்புட் (மொபைலில் நிச்சயம் வேலை செய்யும்)
+    audio_value = st.audio_input("Record a voice message", label_visibility="collapsed")
+    
+    if audio_value:
         try:
-            response = get_gemini_client().models.generate_content(
-                model="gemini-1.5-flash",
-                contents=["Transcribe accurately.", types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav")]
-            )
-            st.session_state.pending_prompt = response.text.strip()
-            st.rerun()
+            with st.spinner("Transcribing voice..."):
+                response = get_gemini_client().models.generate_content(
+                    model="gemini-1.5-flash",
+                    contents=[
+                        "Transcribe this audio to text accurately. Only return the transcription.",
+                        types.Part.from_bytes(data=audio_value.getvalue(), mime_type="audio/wav")
+                    ]
+                )
+                voice_prompt = response.text.strip()
+                
+                if voice_prompt:
+                    st.success(f"நீங்கள் பேசியது: {voice_prompt}")
+                    st.session_state.pending_prompt = voice_prompt
+                    st.rerun()
         except Exception as e:
-            st.error(f"Voice error: {e}")
+            st.error(f"Voice processing error: {e}")
 
     # இன்புட் செயலாக்கம்
     prompt = st.session_state.pending_prompt
