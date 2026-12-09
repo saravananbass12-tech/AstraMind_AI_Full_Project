@@ -212,7 +212,8 @@ if page == "Dashboard":
 
     st.markdown("<h3 style='font-family: Orbitron; font-size: 20px; color: #60a5fa; margin-bottom: 20px;'>🧭 Quick Navigation</h3>", unsafe_allow_html=True)
 
-    col1, col2 = st.columns(2)
+    # Quick Navigation பட்டன்கள் (gap="small" மூலம் இடைவெளி குறைக்கப்பட்டது)
+    col1, col2 = st.columns(2, gap="small")
     with col1:
         if st.button("💬 AI Chat", use_container_width=True):
             st.session_state.selected_page = "AI Chat"
@@ -236,7 +237,7 @@ if page == "Dashboard":
             st.rerun()
 
 # =========================================================
-# 2. AI CHAT (Fixed Input & Concise Answers)
+# 2. AI CHAT (Clean Design & Fixed Input)
 # =========================================================
 
 elif page == "AI Chat":
@@ -271,20 +272,18 @@ elif page == "AI Chat":
             if message["role"] == "assistant":
                 play_text_to_speech(message["content"])
 
-    st.markdown("<br><br>", unsafe_allow_html=True) # இன்புட் பெட்டிக்கு இடம்
+    st.markdown("<br>", unsafe_allow_html=True)
     
     # ==========================================
-    # 🎯 Fixed Chat Input (திரையின் கீழே)
+    # 🎯 சாட் இன்புட் மற்றும் அனுப்பும் பட்டன் (ஒரே வரிசையில்)
     # ==========================================
-    st.markdown('<div class="chat-input-container">', unsafe_allow_html=True)
+    col_text, col_btn = st.columns([8, 2], gap="small")
     
-    col_text, col_btn = st.columns([8, 2])
     with col_text:
         user_input = st.text_input("Message", placeholder="Ask AstraMind...", label_visibility="collapsed", key="chat_text_input")
+    
     with col_btn:
         submit_button = st.button("➤", use_container_width=True, key="send_btn")
-    
-    st.markdown('</div>', unsafe_allow_html=True)
 
     # இன்புட் செயலாக்கம்
     if submit_button and user_input:
