@@ -120,17 +120,13 @@ p, label, span { color: #cbd5e1; }
 }
 
 /* =========================================================
-   🎯 ChatGPT Style Chat Input (திரையின் கீழே நிலையாக)
+   🎯 Native Chat Input (திரையின் கீழே நிலையாக)
    ========================================================= */
-
-[data-testid="stForm"] {
-    background-color: #ffffff !important;
+[data-testid="stChatInput"] {
+    background-color: #ffffff !important; /* வெள்ளை பின்னணி */
+    border: 1px solid #5c3cff !important;
     border-radius: 30px !important;
-    padding: 5px 10px !important;
-    border: 1px solid #e2e8f0 !important;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2) !important;
-    display: flex;
-    align-items: center;
+    box-shadow: 0 4px 15px rgba(92, 60, 255, 0.2) !important;
     
     /* திரையின் கீழே நிலையாக வைக்க */
     position: fixed !important;
@@ -142,35 +138,14 @@ p, label, span { color: #cbd5e1; }
     z-index: 9999 !important;
 }
 
-/* பார்ம்-க்குள் உள்ள டெக்ஸ்ட் இன்புட் */
-[data-testid="stForm"] input {
-    background: transparent !important;
-    border: none !important;
-    color: #000000 !important;
+[data-testid="stChatInput"] textarea {
+    color: #000000 !important; /* கருப்பு எழுத்துக்கள் */
+    background-color: #ffffff !important;
     font-size: 16px !important;
-    padding: 10px !important;
-    box-shadow: none !important;
 }
-[data-testid="stForm"] input::placeholder {
+[data-testid="stChatInput"] textarea::placeholder {
     color: #888888 !important;
 }
-
-/* பார்ம் பட்டன் (அனுப்பும் ஐகான் - நீல நிற வட்டம்) */
-[data-testid="stForm"] button {
-    background: #0066ff !important;
-    color: white !important;
-    border-radius: 50% !important;
-    width: 45px !important;
-    height: 45px !important;
-    padding: 0 !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: none !important;
-    box-shadow: 0 2px 10px rgba(0, 102, 255, 0.3) !important;
-    font-size: 20px !important;
-}
-[data-testid="stForm"] label { display: none !important; }
 
 /* =========================================================
    உள்ளீட்டுப் பெட்டிகள் (Text Inputs - Documents)
@@ -203,8 +178,7 @@ p, label, span { color: #cbd5e1; }
         min-width: 100% !important;
         margin-bottom: 8px;
     }
-    [data-testid="stForm"] {
-        border-radius: 25px !important;
+    [data-testid="stChatInput"] {
         width: 95% !important;
         bottom: 15px !important;
     }
