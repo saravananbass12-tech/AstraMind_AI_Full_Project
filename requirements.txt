@@ -10,5 +10,6 @@ pandas>=2.2.0
 networkx>=3.2
 requests>=2.31.0
 docx2txt
+streamlit-option-menu
 audio-recorder-streamlit
 matplotlib==3.8.4
