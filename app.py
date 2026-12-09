@@ -127,7 +127,6 @@ def generate_chat_response(question):
 def play_text_to_speech(text):
     """AI பதிலை ஆடியோவாக மாற்றி இயக்கும் ஃபங்ஷன்"""
     try:
-        # இங்கே lang='ta' என்று மாற்றினால் தமிழில் பேசும்
         tts = gTTS(text=text, lang='en', slow=False)
         audio_fp = io.BytesIO()
         tts.write_to_fp(audio_fp)
@@ -238,7 +237,7 @@ if page == "Dashboard":
             st.rerun()
 
 # =========================================================
-# 2. AI CHAT (Voice Input & Voice Output)
+# 2. AI CHAT (ChatGPT Style Input)
 # =========================================================
 
 elif page == "AI Chat":
@@ -276,16 +275,22 @@ elif page == "AI Chat":
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
-            # AI பதிலாக இருந்தால், அதைப் பேச வைக்க
             if message["role"] == "assistant":
                 play_text_to_speech(message["content"])
 
     st.markdown("<br>", unsafe_allow_html=True)
     
-    # Voice Input (பேசுவது)
-    col1, col2 = st.columns([1, 8])
-    with col1:
-        audio_bytes = audio_recorder(text="🎤", icon_size="1x", key="recorder")
+    # 🎯 ChatGPT Style Chat Input (Form மூலம்)
+    with st.form(key="chat_form", clear_on_submit=True):
+        col1, col2 = st.columns([8, 1])
+        with col1:
+            user_input = st.text_input("Message", placeholder="Ask AstraMind...", label_visibility="collapsed")
+        with col2:
+            submit_button = st.form_submit_button(label="➤")
+
+    # Voice Input (பார்ம்-க்கு வெளியே)
+    st.markdown("<p style='color: #8b92a5; font-size: 12px; margin-top: 10px;'>🎤 Voice Input</p>", unsafe_allow_html=True)
+    audio_bytes = audio_recorder(text="Click to record", icon_size="1x", key="recorder")
     
     if audio_bytes:
         try:
@@ -298,22 +303,26 @@ elif page == "AI Chat":
         except Exception as e:
             st.error(f"Voice error: {e}")
 
-    # Chat Input (தட்டச்சு செய்வது)
-    prompt = st.chat_input("Type your question here...")
-
-    if st.session_state.pending_prompt:
-        prompt = st.session_state.pending_prompt
-        st.session_state.pending_prompt = None
+    # இன்புட் செயலாக்கம்
+    prompt = st.session_state.pending_prompt
+    if submit_button and user_input:
+        prompt = user_input
 
     if prompt:
+        st.session_state.pending_prompt = None
+        
+        # யூசர் மெசேஜ்
         st.session_state.messages.append({"role": "user", "content": prompt})
         with st.chat_message("user"):
             st.markdown(prompt)
+
+        # AI பதில்
         with st.chat_message("assistant"):
             with st.spinner("Thinking..."):
                 answer = generate_chat_response(prompt)
                 st.markdown(answer)
                 play_text_to_speech(answer)
+
         st.session_state.messages.append({"role": "assistant", "content": answer})
         st.rerun()
 
