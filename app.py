@@ -6,9 +6,6 @@ import io
 import streamlit as st
 from dotenv import load_dotenv
 
-# Voice Recorder (Speech to Text)
-from audio_recorder_streamlit import audio_recorder
-
 # Google Gemini API
 from google.genai import types
 
@@ -135,7 +132,7 @@ def play_text_to_speech(text):
         tts.write_to_fp(audio_fp)
         st.audio(audio_fp, format="audio/mp3")
     except Exception as e:
-        st.error(f"Voice Output Error: {e}")
+        pass # பேச முடியாதபோது எரர் காட்டாமல் இருக்க
 
 # =========================================================
 # SIDEBAR NAVIGATION
@@ -240,7 +237,7 @@ if page == "Dashboard":
             st.rerun()
 
 # =========================================================
-# 2. AI CHAT (ChatGPT Style Input & Voice Input)
+# 2. AI CHAT (Mobile Optimized & Voice Input)
 # =========================================================
 
 elif page == "AI Chat":
@@ -283,48 +280,38 @@ elif page == "AI Chat":
 
     st.markdown("<br>", unsafe_allow_html=True)
     
-    # 🎯 ChatGPT Style Chat Input (Form மூலம்)
-    with st.form(key="chat_form", clear_on_submit=True):
-        col1, col2 = st.columns([8, 1])
-        with col1:
-            user_input = st.text_input("Message", placeholder="Ask AstraMind...", label_visibility="collapsed")
-        with col2:
-            submit_button = st.form_submit_button(label="➤")
+    # 🎯 ChatGPT Style Input & Voice Input (Mobile Optimized)
+    col_text, col_voice, col_btn = st.columns([7, 1.5, 1.5])
+    
+    with col_text:
+        user_input = st.text_input("Message", placeholder="Ask AstraMind...", label_visibility="collapsed", key="chat_text_input")
+    
+    with col_voice:
+        # st.audio_input மூலம் வாய்ஸ் பதிவு (மொபைலில் நிச்சயம் வேலை செய்யும்)
+        audio_value = st.audio_input("🎤", label_visibility="collapsed", key="voice_input")
+    
+    with col_btn:
+        # அனுப்பும் பட்டன்
+        submit_button = st.button("➤", use_container_width=True, key="send_btn")
 
-    # ==========================================
-    # 🎤 Voice Input (புதிய அழகான டிசைன்)
-    # ==========================================
-    st.markdown("<p style='color: #8b92a5; font-size: 14px; margin-top: 15px; margin-bottom: 5px;'>🎤 Voice Input (Click to speak)</p>", unsafe_allow_html=True)
-    
-    # audio_recorder_streamlit பயன்படுத்தி பேசும் வசதி
-    audio_bytes = audio_recorder(
-        text="",
-        recording_color="#e8b62c",
-        neutral_color="#5c3cff",
-        icon_name="microphone",
-        icon_size="2x",
-        key="voice_recorder"
-    )
-    
-    if audio_bytes:
+    # வாய்ஸ் இன்புட் செயலாக்கம்
+    if audio_value:
         try:
-            with st.spinner("Transcribing your voice..."):
-                # ஆடியோவை Gemini மூலம் உரையாக மாற்றுதல்
+            with st.spinner("Transcribing..."):
                 response = get_gemini_client().models.generate_content(
                     model="gemini-1.5-flash",
                     contents=[
                         "Transcribe this audio to text accurately. Only return the transcription.",
-                        types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav")
+                        types.Part.from_bytes(data=audio_value.getvalue(), mime_type="audio/wav")
                     ]
                 )
                 voice_prompt = response.text.strip()
                 
                 if voice_prompt:
-                    st.success(f"நீங்கள் பேசியது: {voice_prompt}")
                     st.session_state.pending_prompt = voice_prompt
                     st.rerun()
         except Exception as e:
-            st.error(f"Voice processing error: {e}")
+            st.error(f"Voice error: {e}")
 
     # இன்புட் செயலாக்கம்
     prompt = st.session_state.pending_prompt
