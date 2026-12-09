@@ -1,11 +1,14 @@
 /* =========================================================
-   AstraMind AI - Neon Futuristic Mobile Theme
+   AstraMind AI - Global Neon Theme & Mobile Responsive CSS
    ========================================================= */
 
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@300;400;600&display=swap');
 
-#MainMenu, footer, header { visibility: hidden; }
+#MainMenu, footer, header {
+    visibility: hidden;
+}
 
+/* முழு ஆப்பின் பின்னணி */
 .stApp {
     background: #050814; /* மிகவும் இருண்ட நீலம் */
     color: #e2e8f0;
@@ -14,29 +17,60 @@
 
 .block-container {
     padding-top: 1rem;
-    padding-bottom: 5rem; /* கீழே உள்ள பட்டி போன்ற வடிவமைப்பிற்கு இடம் */
+    padding-bottom: 5rem; 
     max-width: 100%;
-    padding-left: 0.5rem;
-    padding-right: 0.5rem;
+    padding-left: 1rem; 
+    padding-right: 1rem;
 }
 
-/* சைட்பார் மெனுவை மறைத்தல் (மொபைல் ஆப் போல இருக்க) */
+/* சைட்பார் (Sidebar) வடிவமைப்பு */
 [data-testid="stSidebar"] {
-    background: #0a0f1f;
+    background: linear-gradient(180deg, #0a0f1f 0%, #050814 100%);
     border-right: 1px solid #1e293b;
 }
 
+[data-testid="stSidebar"] h1 {
+    color: #60a5fa;
+    font-family: 'Orbitron', sans-serif;
+}
+
+/* எழுத்துருக்கள் */
+h1, h2, h3 {
+    color: #f8fafc;
+    font-family: 'Orbitron', sans-serif;
+}
+
+p, label, span {
+    color: #cbd5e1;
+}
+
+.hero-title {
+    font-size: 32px;
+    font-weight: 800;
+    color: #60a5fa;
+    font-family: 'Orbitron', sans-serif;
+}
+
+.subtitle {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+hr {
+    border-color: rgba(148,163,184,.2);
+}
+
 /* =========================================================
-   நியான் கார்டுகள் (Neon Cards)
+   நியான் கார்டுகள் (Neon Cards - Dashboard & Documents)
    ========================================================= */
 .neon-card {
-    background: linear-gradient(145deg, rgba(15, 23, 42, 0.8), rgba(2, 6, 23, 0.9));
+    background: linear-gradient(145deg, rgba(15, 23, 42, 0.9), rgba(2, 6, 23, 0.8));
     border-radius: 20px;
     padding: 20px;
     margin-bottom: 15px;
-    border: 1px solid rgba(59, 130, 246, 0.3);
-    box-shadow: 0 0 15px rgba(59, 130, 246, 0.1), inset 0 0 20px rgba(59, 130, 246, 0.05);
-    backdrop-filter: blur(10px);
+    border: 1px solid rgba(59, 130, 246, 0.4);
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.15), inset 0 0 10px rgba(59, 130, 246, 0.1);
+    backdrop-filter: blur(12px);
 }
 
 .neon-card h2, .neon-card h3 {
@@ -51,46 +85,7 @@
     font-size: 13px;
 }
 
-/* =========================================================
-   பட்டன்கள் (Navigation Buttons)
-   ========================================================= */
-.stButton > button {
-    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
-    color: white;
-    border: 1px solid #60a5fa;
-    border-radius: 15px;
-    padding: 15px 10px;
-    font-weight: 600;
-    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
-    transition: all 0.3s ease;
-    width: 100%;
-    height: 100px; /* ஐகான் + டெக்ஸ்ட் போல */
-}
-
-.stButton > button:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 25px rgba(59, 130, 246, 0.5);
-    border-color: #93c5fd;
-}
-
-/* =========================================================
-   Chat Input (சாட் பெட்டி)
-   ========================================================= */
-[data-testid="stChatInput"] {
-    background: rgba(15, 23, 42, 0.9) !important;
-    border: 1px solid #3b82f6 !important;
-    border-radius: 30px !important;
-    box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
-    position: fixed !important;
-    bottom: 20px !important;
-    left: 5% !important;
-    width: 90% !important;
-    z-index: 9999 !important;
-}
-
-/* =========================================================
-   System Status (நியான் கிரீன்)
-   ========================================================= */
+/* System Status Bar */
 .status-bar {
     background: linear-gradient(90deg, rgba(6, 78, 59, 0.5), rgba(6, 78, 59, 0.1));
     border: 1px solid #10b981;
@@ -112,8 +107,141 @@
     box-shadow: 0 0 10px #10b981;
 }
 
-/* மொபைல் வியூ */
+/* =========================================================
+   பட்டன்கள் (Global Buttons)
+   ========================================================= */
+.stButton > button {
+    background: linear-gradient(90deg, #1e3a8a, #3b82f6) !important;
+    color: white !important;
+    border-radius: 15px !important;
+    border: 1px solid #60a5fa !important;
+    padding: 12px !important;
+    font-weight: 600 !important;
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3) !important;
+    transition: all 0.3s ease;
+    width: 100%;
+}
+
+.stButton > button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.5) !important;
+    background: linear-gradient(90deg, #1d4ed8, #2563eb) !important;
+}
+
+/* =========================================================
+   AI CHAT - Premium Neon Styles
+   ========================================================= */
+
+/* Voice Input நியான் கார்டு */
+.chat-neon-card {
+    background: linear-gradient(145deg, rgba(15, 23, 42, 0.8), rgba(30, 41, 59, 0.6));
+    border-radius: 20px;
+    padding: 25px;
+    border: 1px solid rgba(139, 92, 246, 0.4);
+    box-shadow: 0 0 25px rgba(139, 92, 246, 0.15), inset 0 0 15px rgba(139, 92, 246, 0.1);
+    backdrop-filter: blur(10px);
+    margin-bottom: 10px;
+}
+
+/* Audio Recorder பட்டனை நியான் வட்டமாக மாற்றுதல் */
+[data-testid="stAudioRecorder"] {
+    display: flex;
+    justify-content: center;
+}
+[data-testid="stAudioRecorder"] button {
+    background: linear-gradient(135deg, #8b5cf6, #3b82f6) !important;
+    color: white !important;
+    border: 2px solid #a78bfa !important;
+    border-radius: 50% !important;
+    padding: 15px !important;
+    box-shadow: 0 0 30px rgba(139, 92, 246, 0.6) !important;
+    transition: all 0.3s ease;
+}
+[data-testid="stAudioRecorder"] button:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 40px rgba(139, 92, 246, 0.8) !important;
+}
+
+/* Chat Input (தட்டச்சு செய்யும் பெட்டி) - நியான் டிசைன் */
+[data-testid="stChatInput"] {
+    background: rgba(15, 23, 42, 0.9) !important;
+    border: 1px solid #3b82f6 !important;
+    border-radius: 25px !important;
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.2) !important;
+    margin-top: 10px;
+}
+[data-testid="stChatInput"] textarea {
+    color: #fff !important;
+    font-size: 14px !important;
+}
+
+/* =========================================================
+   உள்ளீட்டுப் பெட்டிகள் (Text Inputs)
+   ========================================================= */
+.stTextInput > div > div > input {
+    background: rgba(15, 23, 42, 0.8) !important;
+    border: 1px solid #3b82f6 !important;
+    border-radius: 15px !important;
+    color: #fff !important;
+    padding: 15px !important;
+    box-shadow: 0 0 10px rgba(59, 130, 246, 0.2) !important;
+}
+
+/* File Uploader Box */
+[data-testid="stFileUploader"] {
+    background: rgba(15, 23, 42, 0.5) !important;
+    border: 2px dashed #3b82f6 !important;
+    border-radius: 20px !important;
+    padding: 20px !important;
+}
+
+/* =========================================================
+   📱 மொபைல் திரைக்கு ஏற்ப மாறும் டிசைன் (Media Query)
+   ========================================================= */
 @media (max-width: 768px) {
+    
     .hero-title { font-size: 24px !important; }
     h2 { font-size: 18px !important; }
+
+    .card h2, .card h3 { font-size: 16px !important; margin-bottom: 8px; }
+    .card p { font-size: 13px !important; line-height: 1.5; }
+
+    /* மெட்ரிக்ஸ் (கார்டுகள்) ஒன்றன் கீழ் ஒன்றாக வர */
+    [data-testid="column"] {
+        width: 100% !important;
+        flex: 1 1 100% !important;
+        min-width: 100% !important;
+        margin-bottom: 8px;
+    }
+
+    /* Dashboard Metrics Center Fix */
+    div[data-testid="stMetric"] {
+        padding: 12px;
+        width: 100% !important;
+        text-align: center !important;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    div[data-testid="stMetric"] label { font-size: 13px !important; }
+    div[data-testid="stMetric"] div[data-testid="stMetricValue"] { font-size: 24px !important; text-align: center !important; }
+
+    /* மொபைலில் சாட் இன்புட் */
+    [data-testid="stChatInput"] {
+        position: relative !important; 
+        bottom: auto !important;
+        margin-top: 15px !important;
+        margin-bottom: 20px !important;
+        width: 100% !important;
+    }
+
+    [data-testid="stChatInput"] textarea {
+        font-size: 16px !important; 
+    }
+
+    [data-testid="stSidebar"] {
+        min-width: 260px !important;
+    }
 }
