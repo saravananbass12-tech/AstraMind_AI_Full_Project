@@ -8,13 +8,24 @@
 #MainMenu, footer { visibility: hidden; }
 header { background: transparent !important; }
 
-/* மெனு ஐகான் (>>) வெள்ளை நிறமாக மாற்றுதல் */
+/* =========================================================
+   🎯 மெனு ஐகான் (>>) வெள்ளை நிறமாக மாற்றுதல் (வலுவான CSS)
+   ========================================================= */
 [data-testid="collapsedControl"] {
     color: #ffffff !important;
+    background-color: transparent !important;
 }
+
 [data-testid="collapsedControl"] svg {
     fill: #ffffff !important;
     stroke: #ffffff !important;
+    color: #ffffff !important;
+}
+
+/* ஐகான் மீது கிளிக் செய்யும் போது அல்லது ஹோவர் செய்யும் போது */
+[data-testid="collapsedControl"]:hover {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    border-radius: 5px;
 }
 
 /* முழு ஆப்பின் பின்னணி */
@@ -51,7 +62,6 @@ p, label, span { color: #cbd5e1; }
    🎯 சாட் மெசேஜ் வடிவமைப்பு (Chat Message Formatting)
    ========================================================= */
 
-/* சாட் கன்டெய்னரின் அகலம் மற்றும் இடைவெளி */
 [data-testid="stChatMessage"] {
     background-color: transparent !important;
     border: none !important;
@@ -59,18 +69,16 @@ p, label, span { color: #cbd5e1; }
     margin-bottom: 20px !important;
 }
 
-/* AI மற்றும் யூசர் மெசேஜ் உள்ளடக்கம் */
 [data-testid="stChatMessage"] .stMarkdown {
-    background-color: #111424 !important; /* இருண்ட பின்னணி */
+    background-color: #111424 !important;
     padding: 20px !important;
     border-radius: 15px !important;
     border: 1px solid #1e2235 !important;
-    color: #e2e8f0 !important; /* தெளிவான வெள்ளை எழுத்துக்கள் */
+    color: #e2e8f0 !important;
     font-size: 15px !important;
     line-height: 1.6 !important;
 }
 
-/* AI பதில்களில் உள்ள ஹெடிங்குகள் */
 [data-testid="stChatMessage"] h1, 
 [data-testid="stChatMessage"] h2, 
 [data-testid="stChatMessage"] h3 {
@@ -80,7 +88,6 @@ p, label, span { color: #cbd5e1; }
     margin-bottom: 10px !important;
 }
 
-/* AI பதில்களில் உள்ள லிஸ்ட் ஐட்டங்கள் (Bullets) */
 [data-testid="stChatMessage"] ul, 
 [data-testid="stChatMessage"] ol {
     margin-left: 20px !important;
@@ -91,7 +98,6 @@ p, label, span { color: #cbd5e1; }
     margin-bottom: 8px !important;
 }
 
-/* கோட் பிளாக் */
 [data-testid="stChatMessage"] code {
     background-color: #0a0f1f !important;
     color: #f8fafc !important;
@@ -241,13 +247,11 @@ p, label, span { color: #cbd5e1; }
         margin-bottom: 8px;
     }
     
-    /* மொபைலில் சாட் பெட்டி */
     [data-testid="stChatInput"] {
         width: 95% !important;
         bottom: 50px !important; 
     }
     
-    /* மொபைலில் சாட் மெசேஜ் பேடிங் */
     [data-testid="stChatMessage"] .stMarkdown {
         padding: 15px !important;
         font-size: 14px !important;
