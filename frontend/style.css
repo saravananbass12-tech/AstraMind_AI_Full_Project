@@ -29,7 +29,7 @@ header {
 }
 
 .block-container {
-    padding-top: 1rem;
+    padding-top: 1.5rem;
     padding-bottom: 2rem; 
     max-width: 100%;
     padding-left: 1rem; 
@@ -51,10 +51,8 @@ h1, h2, h3 {
     color: #f8fafc;
     font-family: 'Orbitron', sans-serif;
 }
-p, label, span, li {
+p, label, span {
     color: #cbd5e1;
-    font-size: 15px;
-    line-height: 1.6;
 }
 
 /* =========================================================
@@ -70,21 +68,77 @@ p, label, span, li {
     backdrop-filter: blur(12px);
 }
 
+.neon-card h2, .neon-card h3, .welcome-card h3 {
+    color: #60a5fa;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 18px;
+    letter-spacing: 1px;
+}
+.neon-card p, .welcome-card p {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+/* Options Grid (AI Chat-ல் உள்ள கார்டுகள்) */
+.option-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 15px;
+}
+.option-item {
+    background: #111424;
+    padding: 15px;
+    border-radius: 12px;
+    border: 1px solid #1e2235;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+.option-item:hover {
+    background: #1c2136;
+    border-color: #5c3cff;
+}
+.option-title {
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+}
+.option-desc {
+    color: #8b92a5;
+    font-size: 11px;
+    line-height: 1.3;
+}
+
+/* System Status Bar */
+.status-bar {
+    background: linear-gradient(90deg, rgba(6, 78, 59, 0.5), rgba(6, 78, 59, 0.1));
+    border: 1px solid #10b981;
+    border-radius: 50px;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+    margin-bottom: 20px;
+}
+
 /* =========================================================
-   பட்டன்கள் (Global Buttons - Quick Navigation)
+   பட்டன்கள் (Global Buttons)
    ========================================================= */
 .stButton > button {
     background: linear-gradient(90deg, #1e3a8a, #3b82f6) !important;
     color: white !important;
     border-radius: 15px !important;
     border: 1px solid #60a5fa !important;
-    padding: 15px !important; /* பட்டன் உயரம் */
+    padding: 12px !important;
     font-weight: 600 !important;
     box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3) !important;
     transition: all 0.3s ease;
     width: 100%;
     font-size: 16px !important;
-    white-space: normal !important; /* எழுத்துக்கள் வெட்டப்படாமல் இருக்க */
 }
 .stButton > button:hover {
     transform: translateY(-2px);
@@ -93,80 +147,63 @@ p, label, span, li {
 }
 
 /* =========================================================
-   🎯 சாட் இன்புட் (ChatGPT Style)
+   🎯 ChatGPT Style Chat Input & Voice Input (Desktop)
    ========================================================= */
 
 /* வெள்ளை நிற சாட் இன்புட் பெட்டி */
 [data-testid="stTextInput"] input {
     background-color: #ffffff !important;
     color: #000000 !important;
-    border-radius: 25px !important;
-    border: none !important;
+    border-radius: 20px !important;
+    border: 1px solid #e2e8f0 !important;
     padding: 12px 20px !important;
-    font-size: 15px !important;
-    height: 50px !important;
-    box-shadow: 0 0 15px rgba(255, 255, 255, 0.1) !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1) !important;
 }
 
-/* அனுப்பும் பட்டன் (நீல நிற வட்டம்) */
+/* நீல நிற அனுப்பும் பட்டன் */
 button[kind="secondary"] {
     background: #0066ff !important;
     color: white !important;
     border-radius: 50% !important;
-    width: 50px !important;
-    height: 50px !important;
+    width: 45px !important;
+    height: 45px !important;
     padding: 0 !important;
     border: none !important;
     font-size: 20px !important;
-    box-shadow: 0 0 15px rgba(0, 102, 255, 0.4) !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+}
+
+/* வாய்ஸ் இன்புட் (Audio Input) */
+[data-testid="stAudioInput"] {
+    background: transparent !important;
 }
 
 /* =========================================================
-   சாட் மெசேஜ் வடிவமைப்பு (AI Answers)
+   உள்ளீட்டுப் பெட்டிகள் (Text Inputs - Documents)
    ========================================================= */
-[data-testid="stChatMessage"] {
-    background: rgba(30, 41, 59, 0.4) !important;
-    border-radius: 15px;
-    padding: 15px;
-    margin-bottom: 10px;
-    border: 1px solid #1e293b;
+.stTextInput > div > div > input {
+    background: rgba(15, 23, 42, 0.8) !important;
+    border: 1px solid #3b82f6 !important;
+    border-radius: 15px !important;
+    color: #fff !important;
+    padding: 15px !important;
+    box-shadow: 0 0 10px rgba(59, 130, 246, 0.2) !important;
 }
 
-/* AI கொடுக்கும் Markdown தலைப்புகள் */
-[data-testid="stChatMessage"] h1, 
-[data-testid="stChatMessage"] h2, 
-[data-testid="stChatMessage"] h3 {
-    font-size: 18px !important;
-    color: #60a5fa !important;
-    margin-top: 15px !important;
-    margin-bottom: 8px !important;
-}
-
-/* AI கொடுக்கும் Bullet Points */
-[data-testid="stChatMessage"] ul {
-    margin-top: 5px;
-    margin-bottom: 10px;
-    padding-left: 20px;
-}
-[data-testid="stChatMessage"] li {
-    margin-bottom: 8px;
-}
-
-/* ஆடியோ பிளேயர் (பேசும் வசதி) சிறியதாக */
-audio { 
-    height: 30px !important; 
-    width: 100% !important; 
-    margin-top: 10px; 
+/* File Uploader Box */
+[data-testid="stFileUploader"] {
+    background: rgba(15, 23, 42, 0.5) !important;
+    border: 2px dashed #3b82f6 !important;
+    border-radius: 20px !important;
+    padding: 20px !important;
 }
 
 /* =========================================================
    📱 மொபைல் திரைக்கு ஏற்ப மாறும் டிசைன் (Media Query)
    ========================================================= */
 @media (max-width: 768px) {
-    /* Dashboard Quick Navigation பட்டன்களை முழு அகலமாக மாற்று */
+    h2 { font-size: 18px !important; }
+    
+    /* மெட்ரிக்ஸ் (கார்டுகள்) ஒன்றன் கீழ் ஒன்றாக வர */
     [data-testid="column"] {
         width: 100% !important;
         flex: 1 1 100% !important;
@@ -174,24 +211,27 @@ audio {
         margin-bottom: 8px;
     }
 
-    /* மொபைலில் சாட் இன்புட் மற்றும் பட்டன் சரியாக வர */
+    /* மொபைலில் சாட் இன்புட் மற்றும் வாய்ஸ் இன்புட் */
     [data-testid="stTextInput"] input {
         border-radius: 15px !important;
         padding: 10px 15px !important;
         font-size: 14px !important;
-        height: 45px !important;
     }
 
+    /* அனுப்பும் பட்டன் */
     button[kind="secondary"] {
-        width: 45px !important;
-        height: 45px !important;
-        font-size: 18px !important;
+        width: 40px !important;
+        height: 40px !important;
+        border-radius: 50% !important;
     }
-    
-    /* மொபைலில் Markdown தலைப்புகள் சற்று சிறியதாக */
-    [data-testid="stChatMessage"] h1, 
-    [data-testid="stChatMessage"] h2, 
-    [data-testid="stChatMessage"] h3 {
-        font-size: 16px !important;
+
+    /* வாய்ஸ் இன்புட் ஐகான் */
+    [data-testid="stAudioInput"] {
+        display: flex;
+        justify-content: center;
+    }
+
+    [data-testid="stSidebar"] {
+        min-width: 260px !important;
     }
 }
