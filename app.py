@@ -6,9 +6,6 @@ import io
 import streamlit as st
 from dotenv import load_dotenv
 
-# Voice Recorder (Speech to Text)
-from audio_recorder_streamlit import audio_recorder
-
 # Google Gemini API
 from google.genai import types
 
@@ -240,7 +237,7 @@ if page == "Dashboard":
             st.rerun()
 
 # =========================================================
-# 2. AI CHAT (ChatGPT Style Input & Voice Input)
+# 2. AI CHAT (ChatGPT Style Input)
 # =========================================================
 
 elif page == "AI Chat":
@@ -290,41 +287,6 @@ elif page == "AI Chat":
             user_input = st.text_input("Message", placeholder="Ask AstraMind...", label_visibility="collapsed")
         with col2:
             submit_button = st.form_submit_button(label="➤")
-
-    # ==========================================
-    # 🎤 Voice Input (புதிய அழகான டிசைன்)
-    # ==========================================
-    st.markdown("<p style='color: #8b92a5; font-size: 14px; margin-top: 15px; margin-bottom: 5px;'>🎤 Voice Input (Click to speak)</p>", unsafe_allow_html=True)
-    
-    # audio_recorder_streamlit பயன்படுத்தி பேசும் வசதி
-    audio_bytes = audio_recorder(
-        text="",
-        recording_color="#e8b62c",
-        neutral_color="#5c3cff",
-        icon_name="microphone",
-        icon_size="2x",
-        key="voice_recorder"
-    )
-    
-    if audio_bytes:
-        try:
-            with st.spinner("Transcribing your voice..."):
-                # ஆடியோவை Gemini மூலம் உரையாக மாற்றுதல்
-                response = get_gemini_client().models.generate_content(
-                    model="gemini-1.5-flash",
-                    contents=[
-                        "Transcribe this audio to text accurately. Only return the transcription.",
-                        types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav")
-                    ]
-                )
-                voice_prompt = response.text.strip()
-                
-                if voice_prompt:
-                    st.success(f"நீங்கள் பேசியது: {voice_prompt}")
-                    st.session_state.pending_prompt = voice_prompt
-                    st.rerun()
-        except Exception as e:
-            st.error(f"Voice processing error: {e}")
 
     # இன்புட் செயலாக்கம்
     prompt = st.session_state.pending_prompt
