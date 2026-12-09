@@ -1,16 +1,20 @@
+
 /* =========================================================
-   AstraMind AI - Global Styles
+   AstraMind AI - Global Styles & Mobile Responsive CSS
    ========================================================= */
 
-#MainMenu, footer, header {
+/* மெனு மற்றும் ஃபூட்டரை மறைத்தல் (ஆனால் ஹெடரை மறைக்கக் கூடாது) */
+#MainMenu, footer {
     visibility: hidden;
 }
 
+/* முழு ஆப்பின் பின்னணி */
 .stApp {
     background: radial-gradient(circle at top right, #1b2b50 0%, #0b1224 42%, #070b16 100%);
     color: #edf2ff;
 }
 
+/* முதன்மை கன்டெய்னர் அளவு */
 .block-container {
     padding-top: 1.5rem;
     padding-bottom: 2rem;
@@ -19,7 +23,7 @@
     padding-right: 1rem;
 }
 
-/* Sidebar */
+/* சைட்பார் (Sidebar) வடிவமைப்பு */
 [data-testid="stSidebar"] {
     background: linear-gradient(180deg, #111c35 0%, #0a1020 100%);
     border-right: 1px solid rgba(148,163,184,.18);
@@ -29,9 +33,14 @@
     color: #60a5fa;
 }
 
-/* Typography */
-h1, h2, h3 { color: #f8fafc; }
-p, label, span { color: #cbd5e1; }
+/* எழுத்துருக்கள் */
+h1, h2, h3 {
+    color: #f8fafc;
+}
+
+p, label, span {
+    color: #cbd5e1;
+}
 
 .hero-title {
     font-size: 32px;
@@ -44,7 +53,7 @@ p, label, span { color: #cbd5e1; }
     font-size: 14px;
 }
 
-/* Cards & Metrics */
+/* கார்டுகள் மற்றும் மெட்ரிக்ஸ் */
 div[data-testid="stMetric"], .card {
     background: rgba(30,41,59,.55);
     padding: 16px;
@@ -53,7 +62,7 @@ div[data-testid="stMetric"], .card {
     margin-bottom: 12px;
 }
 
-/* Buttons */
+/* பட்டன்கள் */
 .stButton > button {
     border-radius: 10px;
     border: 1px solid rgba(96,165,250,.35);
@@ -70,7 +79,7 @@ div[data-testid="stMetric"], .card {
     transform: translateY(-2px);
 }
 
-/* Inputs */
+/* உள்ளீட்டுப் பெட்டிகள் */
 .stTextInput input, .stTextArea textarea, .stSelectbox div[data-baseweb="select"] {
     background: rgba(15,23,42,.8);
     color: #f8fafc;
@@ -78,21 +87,35 @@ div[data-testid="stMetric"], .card {
     border: 1px solid #334155;
 }
 
-/* Dividers */
+/* பிரிப்பான் கோடு */
 hr {
     border-color: rgba(148,163,184,.2);
 }
 
 /* =========================================================
-   📱 Mobile Responsive Design
+   📱 மொபைல் திரைக்கு ஏற்ப மாறும் டிசைன் (Media Query)
    ========================================================= */
 @media (max-width: 768px) {
-    .hero-title { font-size: 24px !important; text-align: left; }
+    
+    /* தலைப்புகளின் அளவைச் சிறிதாக்குதல் */
+    .hero-title {
+        font-size: 24px !important;
+        text-align: left;
+    }
+    
     h2 { font-size: 18px !important; }
-    .card h2, .card h3 { font-size: 16px !important; margin-bottom: 8px; }
-    .card p { font-size: 13px !important; line-height: 1.5; }
 
-    /* ஒவ்வொரு காலமும் முழு அகலமாக வர */
+    .card h2, .card h3 {
+        font-size: 16px !important;
+        margin-bottom: 8px;
+    }
+    
+    .card p {
+        font-size: 13px !important;
+        line-height: 1.5;
+    }
+
+    /* மெட்ரிக்ஸ் (கார்டுகள்) ஒன்றன் கீழ் ஒன்றாக வர */
     [data-testid="column"] {
         width: 100% !important;
         flex: 1 1 100% !important;
@@ -100,12 +123,20 @@ hr {
         margin-bottom: 8px;
     }
 
-    /* மெட்ரிக்ஸ் அளவு */
-    div[data-testid="stMetric"] { padding: 12px; }
-    div[data-testid="stMetric"] label { font-size: 13px !important; }
-    div[data-testid="stMetric"] div[data-testid="stMetricValue"] { font-size: 24px !important; }
+    /* மெட்ரிக்ஸ் பாக்ஸ் அளவு */
+    div[data-testid="stMetric"] {
+        padding: 12px;
+    }
+    
+    div[data-testid="stMetric"] label {
+        font-size: 13px !important;
+    }
+    
+    div[data-testid="stMetric"] div[data-testid="stMetricValue"] {
+        font-size: 24px !important;
+    }
 
-    /* சாட் பெட்டி (Chat Input) சரிசெய்தல் */
+    /* சாட் இன்புட் - மொபைலில் சரியாக வேலை செய்ய */
     [data-testid="stChatInput"] {
         position: relative !important; 
         bottom: auto !important;
@@ -118,6 +149,7 @@ hr {
         font-size: 16px !important; /* iOS-ல் auto-zoom ஆவதைத் தடுக்க */
     }
 
+    /* சைட்பார் அளவு */
     [data-testid="stSidebar"] {
         min-width: 260px !important;
     }
