@@ -237,7 +237,7 @@ if page == "Dashboard":
             st.rerun()
 
 # =========================================================
-# 2. AI CHAT (Clean Design & Fixed Input)
+# 2. AI CHAT (Custom Form Design)
 # =========================================================
 
 elif page == "AI Chat":
@@ -272,18 +272,20 @@ elif page == "AI Chat":
             if message["role"] == "assistant":
                 play_text_to_speech(message["content"])
 
-    st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown("<br><br>", unsafe_allow_html=True)
     
     # ==========================================
-    # 🎯 சாட் இன்புட் மற்றும் அனுப்பும் பட்டன் (ஒரே வரிசையில்)
+    # 🎯 Custom Form for Chat Input (Fixed Mobile Layout)
     # ==========================================
-    col_text, col_btn = st.columns([8, 2], gap="small")
-    
-    with col_text:
-        user_input = st.text_input("Message", placeholder="Ask AstraMind...", label_visibility="collapsed", key="chat_text_input")
-    
-    with col_btn:
-        submit_button = st.button("➤", use_container_width=True, key="send_btn")
+    with st.form(key="chat_form", clear_on_submit=True):
+        # மொபைலில் இன்புட் மற்றும் பட்டன் ஒரே வரிசையில் வர, column அளவுகள் [8, 2] ஆக இருக்க வேண்டும்
+        col_text, col_btn = st.columns([8, 2], gap="small")
+        
+        with col_text:
+            user_input = st.text_input("Message", placeholder="Ask AstraMind...", label_visibility="collapsed", key="chat_text_input")
+        
+        with col_btn:
+            submit_button = st.form_submit_button(label="➤", use_container_width=True)
 
     # இன்புட் செயலாக்கம்
     if submit_button and user_input:
