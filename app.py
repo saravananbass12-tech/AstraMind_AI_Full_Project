@@ -131,8 +131,8 @@ def play_text_to_speech(text):
         audio_fp = io.BytesIO()
         tts.write_to_fp(audio_fp)
         st.audio(audio_fp, format="audio/mp3")
-    except Exception as e:
-        pass # பேச முடியாதபோது எரர் காட்டாமல் இருக்க
+    except Exception:
+        pass
 
 # =========================================================
 # SIDEBAR NAVIGATION
@@ -237,7 +237,7 @@ if page == "Dashboard":
             st.rerun()
 
 # =========================================================
-# 2. AI CHAT (Mobile Optimized & Voice Input)
+# 2. AI CHAT (ChatGPT Style Input - No Voice Input)
 # =========================================================
 
 elif page == "AI Chat":
@@ -280,56 +280,26 @@ elif page == "AI Chat":
 
     st.markdown("<br>", unsafe_allow_html=True)
     
-    # 🎯 ChatGPT Style Input & Voice Input (Mobile Optimized)
-    col_text, col_voice, col_btn = st.columns([7, 1.5, 1.5])
+    # ==========================================
+    # 4. ChatGPT Style Chat Input (வாய்ஸ் இல்லை)
+    # ==========================================
+    col_text, col_btn = st.columns([8, 2])
     
     with col_text:
         user_input = st.text_input("Message", placeholder="Ask AstraMind...", label_visibility="collapsed", key="chat_text_input")
     
-    with col_voice:
-        # st.audio_input மூலம் வாய்ஸ் பதிவு (மொபைலில் நிச்சயம் வேலை செய்யும்)
-        audio_value = st.audio_input("🎤", label_visibility="collapsed", key="voice_input")
-    
     with col_btn:
-        # அனுப்பும் பட்டன்
         submit_button = st.button("➤", use_container_width=True, key="send_btn")
 
-    # வாய்ஸ் இன்புட் செயலாக்கம்
-    if audio_value:
-        try:
-            with st.spinner("Transcribing..."):
-                response = get_gemini_client().models.generate_content(
-                    model="gemini-1.5-flash",
-                    contents=[
-                        "Transcribe this audio to text accurately. Only return the transcription.",
-                        types.Part.from_bytes(data=audio_value.getvalue(), mime_type="audio/wav")
-                    ]
-                )
-                voice_prompt = response.text.strip()
-                
-                if voice_prompt:
-                    st.session_state.pending_prompt = voice_prompt
-                    st.rerun()
-        except Exception as e:
-            st.error(f"Voice error: {e}")
-
-    # இன்புட் செயலாக்கம்
-    prompt = st.session_state.pending_prompt
+    # 5. இன்புட் செயலாக்கம்
     if submit_button and user_input:
-        prompt = user_input
-
-    if prompt:
-        st.session_state.pending_prompt = None
-        
-        # யூசர் மெசேஜ்
-        st.session_state.messages.append({"role": "user", "content": prompt})
+        st.session_state.messages.append({"role": "user", "content": user_input})
         with st.chat_message("user"):
-            st.markdown(prompt)
+            st.markdown(user_input)
 
-        # AI பதில்
         with st.chat_message("assistant"):
             with st.spinner("Thinking..."):
-                answer = generate_chat_response(prompt)
+                answer = generate_chat_response(user_input)
                 st.markdown(answer)
                 play_text_to_speech(answer)
 
