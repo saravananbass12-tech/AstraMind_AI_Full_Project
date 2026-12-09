@@ -1,12 +1,17 @@
 import os
 import json
 from datetime import datetime
+import io
 
 import streamlit as st
 from dotenv import load_dotenv
 
+# Voice Input (Speech to Text)
 from audio_recorder_streamlit import audio_recorder
 from google.genai import types
+
+# Voice Output (Text to Speech)
+from gtts import gTTS
 
 from backend.config import (
     BASE_DIR,
@@ -116,7 +121,22 @@ def generate_chat_response(question):
         return f"⚠️ Error: {str(error)}"
 
 # =========================================================
-# SIDEBAR NAVIGATION (பட்டன்கள் மட்டும்)
+# TEXT TO SPEECH (பேசும் வசதி)
+# =========================================================
+
+def play_text_to_speech(text):
+    """AI பதிலை ஆடியோவாக மாற்றி இயக்கும் ஃபங்ஷன்"""
+    try:
+        # இங்கே lang='ta' என்று மாற்றினால் தமிழில் பேசும்
+        tts = gTTS(text=text, lang='en', slow=False)
+        audio_fp = io.BytesIO()
+        tts.write_to_fp(audio_fp)
+        st.audio(audio_fp, format="audio/mp3")
+    except Exception as e:
+        st.error(f"Voice Output Error: {e}")
+
+# =========================================================
+# SIDEBAR NAVIGATION
 # =========================================================
 
 with st.sidebar:
@@ -124,7 +144,6 @@ with st.sidebar:
     st.caption("AUTONOMOUS RESEARCH INTELLIGENCE")
     st.divider()
 
-    # Sidebar பட்டன்கள் (இவை கிளிக் செய்தால் session_state மாறும்)
     if st.button("🏠 Dashboard", use_container_width=True):
         st.session_state.selected_page = "Dashboard"
         st.rerun()
@@ -219,7 +238,7 @@ if page == "Dashboard":
             st.rerun()
 
 # =========================================================
-# 2. AI CHAT
+# 2. AI CHAT (Voice Input & Voice Output)
 # =========================================================
 
 elif page == "AI Chat":
@@ -253,12 +272,17 @@ elif page == "AI Chat":
         </div>
         """, unsafe_allow_html=True)
 
+    # Chat History
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
+            # AI பதிலாக இருந்தால், அதைப் பேச வைக்க
+            if message["role"] == "assistant":
+                play_text_to_speech(message["content"])
 
     st.markdown("<br>", unsafe_allow_html=True)
     
+    # Voice Input (பேசுவது)
     col1, col2 = st.columns([1, 8])
     with col1:
         audio_bytes = audio_recorder(text="🎤", icon_size="1x", key="recorder")
@@ -274,6 +298,7 @@ elif page == "AI Chat":
         except Exception as e:
             st.error(f"Voice error: {e}")
 
+    # Chat Input (தட்டச்சு செய்வது)
     prompt = st.chat_input("Type your question here...")
 
     if st.session_state.pending_prompt:
@@ -288,6 +313,7 @@ elif page == "AI Chat":
             with st.spinner("Thinking..."):
                 answer = generate_chat_response(prompt)
                 st.markdown(answer)
+                play_text_to_speech(answer)
         st.session_state.messages.append({"role": "assistant", "content": answer})
         st.rerun()
 
@@ -317,6 +343,7 @@ elif page == "Documents":
             if results:
                 ans = answer_with_context(get_chat_model(), question, results)
                 st.info(extract_ai_text(ans))
+                play_text_to_speech(extract_ai_text(ans))
             else: st.warning("No results.")
 
 # =========================================================
@@ -330,6 +357,7 @@ elif page == "Research Discovery":
             with st.spinner("Generating..."):
                 result = research_topic(get_gemini_client(), report_topic)
                 st.markdown(extract_ai_text(result))
+                play_text_to_speech(extract_ai_text(result))
 
 # =========================================================
 # 5. KNOWLEDGE GRAPH
