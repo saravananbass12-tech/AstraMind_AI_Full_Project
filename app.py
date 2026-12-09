@@ -126,7 +126,6 @@ def generate_chat_response(question):
 def play_text_to_speech(text):
     """AI பதிலை ஆடியோவாக மாற்றி இயக்கும் ஃபங்ஷன்"""
     try:
-        # lang='ta' என்று மாற்றினால் தமிழில் பேசும்
         tts = gTTS(text=text, lang='en', slow=False)
         audio_fp = io.BytesIO()
         tts.write_to_fp(audio_fp)
@@ -237,18 +236,17 @@ if page == "Dashboard":
             st.rerun()
 
 # =========================================================
-# 2. AI CHAT (ChatGPT Style Input - No Voice Input)
+# 2. AI CHAT (Fixed Input & Concise Answers)
 # =========================================================
 
 elif page == "AI Chat":
+    # ஹெடர்
     st.markdown("""
-    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <div style="font-size: 32px; filter: drop-shadow(0 0 10px #8b5cf6);">🧠</div>
-            <div>
-                <h1 style="margin: 0; font-family: 'Inter'; color: #fff; font-size: 24px; font-weight: 700;">AstraMind <span style="color: #5c3cff;">AI</span></h1>
-                <p style="margin: 0; color: #8b92a5; font-size: 12px;">Autonomous Research Intelligence</p>
-            </div>
+    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
+        <div style="font-size: 32px; filter: drop-shadow(0 0 10px #8b5cf6);">🧠</div>
+        <div>
+            <h1 style="margin: 0; font-family: 'Inter'; color: #fff; font-size: 24px; font-weight: 700;">AstraMind <span style="color: #5c3cff;">AI</span></h1>
+            <p style="margin: 0; color: #8b92a5; font-size: 12px;">Autonomous Research Intelligence</p>
         </div>
     </div>
     """, unsafe_allow_html=True)
@@ -257,49 +255,48 @@ elif page == "AI Chat":
         st.warning("AI service is not available.")
         st.stop()
 
+    # வெல்கம் கார்டு
     if len(st.session_state.messages) == 0:
         st.markdown("""
         <div class="welcome-card">
             <div style="font-size: 22px; font-weight: 600; color: #fff; margin-bottom: 5px;">Hello, Saravanan 👋</div>
-            <div style="color: #8b92a5; font-size: 14px; margin-bottom: 20px;">How can I help you with your research today?</div>
-            <div class="option-grid">
-                <div class="option-item"><div class="option-title">📄 Explain a research paper</div><div class="option-desc">Get a simple explanation of any paper.</div></div>
-                <div class="option-item"><div class="option-title">🔍 Search latest papers</div><div class="option-desc">Find recent papers from arXiv.</div></div>
-                <div class="option-item"><div class="option-title">🕸️ Build Knowledge Graph</div><div class="option-desc">Visualize connections.</div></div>
-                <div class="option-item"><div class="option-title">✨ Summarize a document</div><div class="option-desc">Get a summary of documents.</div></div>
-            </div>
+            <div style="color: #8b92a5; font-size: 14px; margin-bottom: 20px;">How can I help you today?</div>
         </div>
         """, unsafe_allow_html=True)
 
-    # Chat History
+    # சாட் வரலாறு
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
             if message["role"] == "assistant":
                 play_text_to_speech(message["content"])
 
-    st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown("<br><br>", unsafe_allow_html=True) # இன்புட் பெட்டிக்கு இடம்
     
     # ==========================================
-    # 4. ChatGPT Style Chat Input (வாய்ஸ் இல்லை)
+    # 🎯 Fixed Chat Input (திரையின் கீழே)
     # ==========================================
+    st.markdown('<div class="chat-input-container">', unsafe_allow_html=True)
+    
     col_text, col_btn = st.columns([8, 2])
-    
     with col_text:
         user_input = st.text_input("Message", placeholder="Ask AstraMind...", label_visibility="collapsed", key="chat_text_input")
-    
     with col_btn:
         submit_button = st.button("➤", use_container_width=True, key="send_btn")
+    
+    st.markdown('</div>', unsafe_allow_html=True)
 
-    # 5. இன்புட் செயலாக்கம்
+    # இன்புட் செயலாக்கம்
     if submit_button and user_input:
         st.session_state.messages.append({"role": "user", "content": user_input})
-        with st.chat_message("user"):
-            st.markdown(user_input)
+        
+        # AI-க்கு சுருக்கமாக பதில் சொல்லச் சொல்லும் வழிமுறை (System Prompt)
+        system_prompt = "You are AstraMind AI. Give clear, concise, and well-structured answers using bullet points. Avoid overly long paragraphs."
+        full_prompt = f"{system_prompt}\n\nUser Question: {user_input}"
 
         with st.chat_message("assistant"):
             with st.spinner("Thinking..."):
-                answer = generate_chat_response(user_input)
+                answer = generate_chat_response(full_prompt)
                 st.markdown(answer)
                 play_text_to_speech(answer)
 
