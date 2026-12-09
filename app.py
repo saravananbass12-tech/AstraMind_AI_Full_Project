@@ -6,9 +6,6 @@ import io
 import streamlit as st
 from dotenv import load_dotenv
 
-# Google Gemini API
-from google.genai import types
-
 # Voice Output (Text to Speech)
 from gtts import gTTS
 
@@ -126,7 +123,6 @@ def generate_chat_response(question):
 def play_text_to_speech(text):
     """AI பதிலை ஆடியோவாக மாற்றி இயக்கும் ஃபங்ஷன்"""
     try:
-        # lang='ta' என்று மாற்றினால் தமிழில் பேசும்
         tts = gTTS(text=text, lang='en', slow=False)
         audio_fp = io.BytesIO()
         tts.write_to_fp(audio_fp)
@@ -237,7 +233,7 @@ if page == "Dashboard":
             st.rerun()
 
 # =========================================================
-# 2. AI CHAT (ChatGPT Style Input)
+# 2. AI CHAT
 # =========================================================
 
 elif page == "AI Chat":
@@ -280,7 +276,7 @@ elif page == "AI Chat":
 
     st.markdown("<br>", unsafe_allow_html=True)
     
-    # 🎯 ChatGPT Style Chat Input (Form மூலம்)
+    # 🎯 ChatGPT Style Chat Input
     with st.form(key="chat_form", clear_on_submit=True):
         col1, col2 = st.columns([8, 1])
         with col1:
