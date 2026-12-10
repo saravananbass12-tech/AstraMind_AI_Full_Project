@@ -37,7 +37,7 @@ st.set_page_config(
     page_title="AstraMind AI",
     page_icon="🧠",
     layout="wide",
-    initial_sidebar_state="auto", 
+    initial_sidebar_state="expanded", # >> ஐகான் தெரிய இது அவசியம்
 )
 
 # =========================================================
@@ -333,7 +333,7 @@ elif page == "Documents":
                             st.session_state.indexed_files.append(file.name)
                             st.success(f"Indexed {file.name} successfully!")
                             
-                            # ✅ இங்கே கிராப் உருவாக்கப்படுகிறது
+                            # ✅ Auto Graph Generation & Power BI Analysis
                             st.markdown("---")
                             st.markdown(f"### 🕸️ Knowledge Graph for **{file.name}**")
                             
@@ -341,15 +341,17 @@ elif page == "Documents":
                                 graph = build_graph([{"text": text}], gemini_client=get_gemini_client())
                                 
                                 if graph.number_of_nodes() > 0:
+                                    # Power BI Style Stats Cards
                                     stats = graph_statistics(graph)
-                                    col1, col2, col3 = st.columns(3)
-                                    col1.metric("Concepts", stats["concepts"])
-                                    col2.metric("Relationships", stats["relationships"])
-                                    col3.metric("Density", stats["density"])
+                                    c1, c2, c3 = st.columns(3)
+                                    c1.metric("Concepts", stats["concepts"])
+                                    c2.metric("Relationships", stats["relationships"])
+                                    c3.metric("Density", stats["density"])
 
+                                    # Graph Draw
                                     show_graph(graph)
                                     
-                                    # Data Analysis Tables
+                                    # Power BI Style Data Analysis Tables
                                     st.markdown("### 📊 Data Analysis")
                                     tab1, tab2 = st.tabs(["⭐ Top Concepts", "🔗 Top Relationships"])
                                     
