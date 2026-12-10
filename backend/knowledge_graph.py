@@ -6,7 +6,7 @@ import networkx as nx
 import streamlit as st
 from google.genai import types
 
-# PyVis for Interactive Graph (Zoom & Pan)
+# PyVis for Interactive Graph
 from pyvis.network import Network
 import streamlit.components.v1 as components
 
@@ -15,10 +15,6 @@ import streamlit.components.v1 as components
 # =========================================================
 
 def build_graph(documents, gemini_client=None):
-    """
-    Gemini AI-ஐப் பயன்படுத்தி ஆவணங்களில் (PDF, CSV, Images) இருந்து 
-    Entities மற்றும் Relationships-ஐ பிரித்தெடுத்து Graph உருவாக்குதல்.
-    """
     graph = nx.Graph()
 
     if not gemini_client:
@@ -35,7 +31,7 @@ def build_graph(documents, gemini_client=None):
     Analyze the following text and extract a Knowledge Graph.
     Return ONLY a valid JSON object with two lists: "nodes" and "edges".
     
-    Node format: {{"id": "EntityName", "type": "Concept/Technology/Data/Person"}}
+    Node format: {{"id": "EntityName", "type": "Concept/Technology/Data/Person", "frequency": 5}}
     Edge format: {{"source": "Entity1", "target": "Entity2", "relation": "is_a/part_of/uses/related_to"}}
     
     Text:
@@ -44,7 +40,7 @@ def build_graph(documents, gemini_client=None):
 
     try:
         response = gemini_client.models.generate_content(
-            model="models/gemini-1.5-flash", # 404 எரரைத் தவிர்க்க
+            model="models/gemini-1.5-flash",
             contents=prompt,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
@@ -55,7 +51,11 @@ def build_graph(documents, gemini_client=None):
         
         # முனைகளை (Nodes) சேர்த்தல்
         for node in data.get("nodes", []):
-            graph.add_node(node["id"], type=node.get("type", "Concept"), frequency=1)
+            graph.add_node(
+                node["id"], 
+                type=node.get("type", "Concept"), 
+                frequency=node.get("frequency", 1)
+            )
             
         # இணைப்புகளை (Edges) சேர்த்தல்
         for edge in data.get("edges", []):
@@ -64,16 +64,19 @@ def build_graph(documents, gemini_client=None):
                 if graph.has_edge(source, target):
                     graph[source][target]["weight"] += 1
                 else:
-                    graph.add_edge(source, target, relation=edge.get("relation", "related"), weight=1)
+                    graph.add_edge(
+                        source, target, 
+                        relation=edge.get("relation", "related"), 
+                        weight=1
+                    )
                     
     except Exception as e:
-        # AI தோல்வியடைந்தால் Fallback
         _basic_fallback_build(documents, graph)
 
     return graph
 
 # =========================================================
-# 2. Fallback Method (AI வேலை செய்யவில்லை என்றால்)
+# 2. Fallback Method
 # =========================================================
 
 def _basic_fallback_build(documents, graph):
@@ -128,7 +131,7 @@ def get_top_relationships(graph, limit=10):
     return [{"From": first, "To": second, "Relation": data.get("relation", "related"), "Weight": data.get("weight", 0)} for first, second, data in relationships[:limit]]
 
 # =========================================================
-# 4. Interactive Visualization (PyVis - Zoom & Pan)
+# 4. Interactive Visualization (PyVis)
 # =========================================================
 
 def show_graph(graph):
@@ -145,7 +148,7 @@ def show_graph(graph):
         directed=False
     )
     
-    # ✅ Physics Settings (முனைகள் சரியாகப் பரவி, தொடர்புகள் தெளிவாகத் தெரிய)
+    # Physics Settings
     net.set_options("""
     var options = {
       "physics": {
@@ -168,48 +171,32 @@ def show_graph(graph):
     }
     """)
 
-    # வண்ணங்கள் (Types அடிப்படையில்)
+    # வண்ணங்கள்
     color_map = {
-        "Concept": "#ef4444",     # சிவப்பு
-        "Technology": "#3b82f6",  # நீலம்
-        "Data": "#10b981",        # பச்சை
-        "Person": "#f59e0b",      # மஞ்சள்
-        "Word": "#8b5cf6",        # ஊதா
-        "Field": "#ec4899"        # இளஞ்சிவப்பு
+        "Concept": "#ef4444", "Technology": "#3b82f6", "Data": "#10b981", 
+        "Person": "#f59e0b", "Word": "#8b5cf6", "Field": "#ec4899"
     }
 
     # முனைகளைச் சேர்க்க (Nodes)
     for node, data in graph.nodes(data=True):
         node_type = data.get("type", "Concept")
         color = color_map.get(node_type, "#64748b")
-        
-        # முனையின் அளவு (Frequency அடிப்படையில்)
         size = 15 + (data.get("frequency", 1) * 3)
         
         net.add_node(
-            node, 
-            label=node, 
-            title=f"Type: {node_type}\nFrequency: {data.get('frequency', 1)}",
-            color=color,
-            size=size,
-            font={"size": 14, "color": "#ffffff"}
+            node, label=node, title=f"Type: {node_type}\nFreq: {data.get('frequency', 1)}",
+            color=color, size=size, font={"size": 14, "color": "#ffffff"}
         )
 
     # இணைப்புகளைச் சேர்க்க (Edges)
     for source, target, data in graph.edges(data=True):
         weight = data.get("weight", 1)
         relation = data.get("relation", "related")
-        
-        # இணைப்பின் தடிமன் (Weight அடிப்படையில்)
         edge_width = 1 + (weight * 0.5)
         
         net.add_edge(
-            source, 
-            target, 
-            value=weight, 
-            title=relation,
-            color="#64748b",
-            width=edge_width
+            source, target, value=weight, title=relation,
+            color="#64748b", width=edge_width
         )
 
     # HTML-ஐ உருவாக்கி Streamlit-ல் காட்டுதல்
