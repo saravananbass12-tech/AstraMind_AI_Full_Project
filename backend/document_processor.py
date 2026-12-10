@@ -7,10 +7,6 @@ from PIL import Image
 from google.genai import types
 
 def extract_text(file_name, file_data, gemini_client=None):
-    """
-    பல்வேறு வகையான ஃபைல்களில் இருந்து உரையைப் பிரித்தெடுக்கும்.
-    Image என்றால் Gemini Vision API-ஐப் பயன்படுத்தும்.
-    """
     ext = os.path.splitext(file_name)[1].lower()
     text = ""
 
@@ -29,20 +25,17 @@ def extract_text(file_name, file_data, gemini_client=None):
             text = file_data.decode('utf-8', errors='ignore')
             
         elif ext == '.csv':
+            # CSV ஃபைலை படித்து, அதன் தரவுகளை உரையாக மாற்றுதல்
             df = pd.read_csv(io.BytesIO(file_data))
-            text = df.to_string()
+            # ஒவ்வொரு வரிசையையும் (Row) உரையாக மாற்று
+            for index, row in df.iterrows():
+                row_text = " | ".join([f"{col}: {val}" for col, val in row.items()])
+                text += row_text + "\n"
             
         elif ext in ['.png', '.jpg', '.jpeg']:
-            # Gemini Vision மூலம் இமேஜைப் படித்தல்
             if gemini_client:
                 image = Image.open(io.BytesIO(file_data))
-                
-                prompt = """
-                Extract all the readable text from this image. 
-                If it's a chart or diagram, describe the key information and relationships shown.
-                Output only the extracted text and description.
-                """
-                
+                prompt = "Extract all the readable text from this image. Output only the extracted text."
                 response = gemini_client.models.generate_content(
                     model="models/gemini-1.5-flash",
                     contents=[prompt, image]
@@ -55,7 +48,6 @@ def extract_text(file_name, file_data, gemini_client=None):
         print(f"Error extracting text from {file_name}: {e}")
 
     return text
-
 
 def split_document(text, chunk_size=1000, overlap=100):
     chunks = []
