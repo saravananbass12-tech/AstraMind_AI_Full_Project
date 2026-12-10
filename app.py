@@ -64,8 +64,6 @@ if "messages" not in st.session_state:
     st.session_state.messages = []
 if "current_chat_name" not in st.session_state:
     st.session_state.current_chat_name = "AstraMind Chat"
-if "pending_prompt" not in st.session_state:
-    st.session_state.pending_prompt = None
 if "indexed_files" not in st.session_state:
     st.session_state.indexed_files = []
 if "chat_model" not in st.session_state:
@@ -128,7 +126,7 @@ def play_text_to_speech(text):
         tts.write_to_fp(audio_fp)
         st.audio(audio_fp, format="audio/mp3")
     except Exception as e:
-        st.error(f"Voice Output Error: {e}")
+        pass # டெக்ஸ்ட் டூ ஸ்பீச் தோல்வியடைந்தால் அமைதியாக இருக்கும்
 
 # =========================================================
 # SIDEBAR NAVIGATION
@@ -253,27 +251,45 @@ elif page == "AI Chat":
         st.warning("AI service is not available.")
         st.stop()
 
+    # வெல்கம் கார்டு (புதிய சாட் தொடங்கும் போது மட்டும்)
     if len(st.session_state.messages) == 0:
         st.markdown("""
         <div class="welcome-card">
             <div style="font-size: 22px; font-weight: 600; color: #fff; margin-bottom: 5px;">Hello, Saravanan 👋</div>
             <div style="color: #8b92a5; font-size: 14px; margin-bottom: 20px;">How can I help you with your research today?</div>
-            <div class="option-grid">
-                <div class="option-item"><div class="option-title">📄 Explain a research paper</div><div class="option-desc">Get a simple explanation of any paper.</div></div>
-                <div class="option-item"><div class="option-title">🔍 Search latest papers</div><div class="option-desc">Find recent papers from arXiv.</div></div>
-                <div class="option-item"><div class="option-title">🕸️ Build Knowledge Graph</div><div class="option-desc">Visualize connections.</div></div>
-                <div class="option-item"><div class="option-title">✨ Summarize a document</div><div class="option-desc">Get a summary of documents.</div></div>
-            </div>
         </div>
         """, unsafe_allow_html=True)
 
+        # 🎯 Build Knowledge Graph பட்டன் இங்கே வேலை செய்யும்
+        col1, col2 = st.columns(2)
+        with col1:
+            if st.button("📄 Explain a research paper", use_container_width=True):
+                st.session_state.pending_prompt = "Explain a research paper."
+                st.rerun()
+            if st.button("🕸️ Build Knowledge Graph", use_container_width=True):
+                st.session_state.selected_page = "Knowledge Graph"
+                st.rerun()
+        with col2:
+            if st.button("🔍 Search latest papers", use_container_width=True):
+                st.session_state.pending_prompt = "Find recent papers from arXiv."
+                st.rerun()
+            if st.button("✨ Summarize a document", use_container_width=True):
+                st.session_state.pending_prompt = "Summarize the uploaded document."
+                st.rerun()
+
+    # சாட் வரலாறு
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
             if message["role"] == "assistant":
                 play_text_to_speech(message["content"])
 
+    # சாட் இன்புட்
     prompt = st.chat_input("Ask AstraMind...")
+
+    if "pending_prompt" in st.session_state and st.session_state.pending_prompt:
+        prompt = st.session_state.pending_prompt
+        st.session_state.pending_prompt = None
 
     if prompt:
         st.session_state.messages.append({"role": "user", "content": prompt})
@@ -315,7 +331,6 @@ elif page == "Documents":
             if results:
                 ans = answer_with_context(get_chat_model(), question, results)
                 st.info(extract_ai_text(ans))
-                play_text_to_speech(extract_ai_text(ans))
             else: st.warning("No results.")
 
 # =========================================================
@@ -329,10 +344,9 @@ elif page == "Research Discovery":
             with st.spinner("Generating..."):
                 result = research_topic(get_gemini_client(), report_topic)
                 st.markdown(extract_ai_text(result))
-                play_text_to_speech(extract_ai_text(result))
 
 # =========================================================
-# 5. KNOWLEDGE GRAPH (AI-Powered)
+# 5. KNOWLEDGE GRAPH
 # =========================================================
 elif page == "Knowledge Graph":
     st.markdown("## 🕸️ Knowledge Graph")
@@ -356,17 +370,8 @@ elif page == "Knowledge Graph":
         """, unsafe_allow_html=True)
         
         show_graph(graph)
-
-        with st.expander("⭐ Top Concepts & Relationships"):
-            col1, col2 = st.columns(2)
-            with col1:
-                st.write("**Top Concepts:**")
-                st.dataframe(get_top_concepts(graph))
-            with col2:
-                st.write("**Top Relationships:**")
-                st.dataframe(get_top_relationships(graph))
     else:
-        st.warning("Please upload and index documents first, or check AI connection.")
+        st.warning("Please upload and index documents first.")
 
 # =========================================================
 # 6. CHAT HISTORY
