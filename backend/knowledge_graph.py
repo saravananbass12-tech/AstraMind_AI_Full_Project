@@ -3,9 +3,12 @@ import re
 from collections import Counter
 
 import networkx as nx
-import matplotlib.pyplot as plt
 import streamlit as st
 from google.genai import types
+
+# PyVis for Interactive Graph (Zoom & Pan)
+from pyvis.network import Network
+import streamlit.components.v1 as components
 
 # =========================================================
 # 1. AI-Powered Knowledge Graph Builder
@@ -22,19 +25,14 @@ def build_graph(documents, gemini_client=None):
         _basic_fallback_build(documents, graph)
         return graph
 
-    # ஆவணங்களின் உரையை ஒன்றாக இணைத்தல்
     text_content = ""
     for doc in documents:
-        # RAG-ல் உள்ள டேட்டா dict ஆகவோ அல்லது string ஆகவோ இருக்கலாம்
         text_content += (doc.get("text", "") if isinstance(doc, dict) else str(doc)) + "\n"
     
-    # Gemini API-ன் லிமிட்டைத் தவிர்க்க 5000 எழுத்துக்கள் மட்டும்
     text_content = text_content[:5000]
 
     prompt = f"""
-    Analyze the following text (extracted from PDF, CSV, or documents) and extract a Knowledge Graph.
-    Identify the main entities (Nodes) and how they relate to each other (Edges).
-    
+    Analyze the following text and extract a Knowledge Graph.
     Return ONLY a valid JSON object with two lists: "nodes" and "edges".
     
     Node format: {{"id": "EntityName", "type": "Concept/Technology/Data/Person"}}
@@ -46,7 +44,7 @@ def build_graph(documents, gemini_client=None):
 
     try:
         response = gemini_client.models.generate_content(
-            model="models/gemini-1.5-flash", # 404 எரரைத் தவிர்க்க 'models/' சேர்க்கப்பட்டுள்ளது
+            model="models/gemini-1.5-flash", # 404 எரரைத் தவிர்க்க
             contents=prompt,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
@@ -69,7 +67,7 @@ def build_graph(documents, gemini_client=None):
                     graph.add_edge(source, target, relation=edge.get("relation", "related"), weight=1)
                     
     except Exception as e:
-        # AI தோல்வியடைந்தால் Fallback முறைக்கு மாறு
+        # AI தோல்வியடைந்தால் Fallback
         _basic_fallback_build(documents, graph)
 
     return graph
@@ -79,7 +77,6 @@ def build_graph(documents, gemini_client=None):
 # =========================================================
 
 def _basic_fallback_build(documents, graph):
-    """AI எரர் வந்தால், வார்த்தைகளை வைத்து கிராப் உருவாக்கும்."""
     STOPWORDS = set("the and for that with from this have into about your their there which while where when what how why are was were been being has had can could should would will shall not but also than then them they you our use using used based model models data system systems research paper papers".split())
     
     all_counts = Counter()
@@ -105,7 +102,6 @@ def _basic_fallback_build(documents, graph):
                     else:
                         graph.add_edge(first, second, weight=1)
 
-    # தனிமையான முனைகளை (Isolated nodes) நீக்கு
     graph.remove_nodes_from(list(nx.isolates(graph)))
 
 # =========================================================
@@ -132,7 +128,7 @@ def get_top_relationships(graph, limit=10):
     return [{"From": first, "To": second, "Relation": data.get("relation", "related"), "Weight": data.get("weight", 0)} for first, second, data in relationships[:limit]]
 
 # =========================================================
-# 4. Visualization (Dark Theme Graph)
+# 4. Interactive Visualization (PyVis - Zoom & Pan)
 # =========================================================
 
 def show_graph(graph):
@@ -140,26 +136,65 @@ def show_graph(graph):
         st.info("No concepts available. Upload and index documents first.")
         return
 
-    fig, ax = plt.subplots(figsize=(12, 8), facecolor='#050814')
-    ax.set_facecolor('#050814')
+    # PyVis நெட்வொர்க்கை உருவாக்குதல் (டார்க் தீம்)
+    net = Network(
+        height="600px", 
+        width="100%", 
+        bgcolor="#050814", 
+        font_color="#ffffff",
+        directed=False
+    )
+    
+    # இயல்பான இயக்கங்களை (Physics) அமைத்தல்
+    net.repulsion(
+        node_distance=200,
+        central_gravity=0.2,
+        spring_length=200,
+        spring_strength=0.05,
+        damping=0.09
+    )
 
-    positions = nx.spring_layout(graph, seed=42, k=0.8)
+    # வண்ணங்கள் (Types அடிப்படையில்)
+    color_map = {
+        "Concept": "#ef4444",     # சிவப்பு
+        "Technology": "#3b82f6",  # நீலம்
+        "Data": "#10b981",        # பச்சை
+        "Person": "#f59e0b",      # மஞ்சள்
+        "Word": "#8b5cf6"         # ஊதா
+    }
 
-    # முனைகளின் வண்ணம் அவற்றின் வகையைப் (Type) பொருத்து மாறும்
-    color_map = {"Concept": "#3b82f6", "Technology": "#8b5cf6", "Data": "#f59e0b", "Person": "#10b981", "Word": "#64748b"}
-    node_colors = [color_map.get(graph.nodes[node].get("type", "Concept"), "#3b82f6") for node in graph.nodes()]
+    # முனைகளைச் சேர்த்தல் (Nodes)
+    for node, data in graph.nodes(data=True):
+        node_type = data.get("type", "Concept")
+        color = color_map.get(node_type, "#64748b")
+        size = 15 + (data.get("frequency", 1) * 2)
+        
+        net.add_node(
+            node, 
+            label=node, 
+            title=f"Type: {node_type}\nFrequency: {data.get('frequency', 1)}",
+            color=color,
+            size=size
+        )
 
-    # முனைகளின் அளவு (இணைப்புகளின் எண்ணிக்கையைப் பொருத்து)
-    node_sizes = [1000 + len(graph[node]) * 200 for node in graph.nodes()]
-    edge_widths = [0.5 + graph[u][v].get("weight", 1) * 0.5 for u, v in graph.edges()]
+    # இணைப்புகளைச் சேர்த்தல் (Edges)
+    for source, target, data in graph.edges(data=True):
+        weight = data.get("weight", 1)
+        relation = data.get("relation", "related")
+        net.add_edge(
+            source, 
+            target, 
+            value=weight, 
+            title=relation,
+            color="#475569"
+        )
 
-    # வரைதல்
-    nx.draw_networkx_nodes(graph, positions, node_size=node_sizes, node_color=node_colors, edgecolors='#ffffff', linewidths=1.5, ax=ax)
-    nx.draw_networkx_edges(graph, positions, width=edge_widths, edge_color='#475569', alpha=0.6, ax=ax)
-    nx.draw_networkx_labels(graph, positions, font_size=9, font_color='#f8fafc', font_family='sans-serif', ax=ax)
-
-    ax.set_title("AstraMind AI - Intelligent Knowledge Graph", color='#60a5fa', fontsize=16, fontweight='bold', pad=20)
-    ax.axis("off")
-
-    st.pyplot(fig, use_container_width=True)
-    plt.close(fig)
+    # HTML-ஐ உருவாக்கி Streamlit-ல் காட்டுதல்
+    try:
+        path = "/tmp"
+        net.save_graph(f"{path}/graph.html")
+        HtmlFile = open(f"{path}/graph.html", 'r', encoding='utf-8')
+        source_code = HtmlFile.read() 
+        components.html(source_code, height=600, scrolling=True)
+    except Exception as e:
+        st.error(f"Error rendering graph: {e}")
