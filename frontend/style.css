@@ -9,20 +9,35 @@
 header { background: transparent !important; }
 
 /* =========================================================
-   🎯 மெனு ஐகான் (>>) வெள்ளை நிறமாக மாற்றுதல்
+   🎯 மெனு ஐகான் (>>) வெள்ளை நிறமாக மாற்றுதல் (மிக வலுவான CSS)
    ========================================================= */
+
+/* கன்டெய்னர் மற்றும் பட்டன் வடிவமைப்பு */
 [data-testid="collapsedControl"], 
-[data-testid="stSidebarCollapsedControl"] {
+[data-testid="stSidebarCollapsedControl"],
+button[kind="header"] {
     color: #ffffff !important;
     background-color: transparent !important;
     z-index: 99999 !important;
+    display: block !important; /* ஐகான் மறையாமல் இருக்க */
 }
 
+/* உள்ளே உள்ள SVG மற்றும் பாதைகளை (Paths) வெள்ளையாக்குதல் */
 [data-testid="collapsedControl"] svg,
-[data-testid="stSidebarCollapsedControl"] svg {
+[data-testid="stSidebarCollapsedControl"] svg,
+button[kind="header"] svg,
+[data-testid="collapsedControl"] path,
+[data-testid="stSidebarCollapsedControl"] path {
     fill: #ffffff !important;
     stroke: #ffffff !important;
     color: #ffffff !important;
+}
+
+/* ஐகான் மீது கிளிக் செய்யும் போது அல்லது ஹோவர் செய்யும் போது */
+[data-testid="collapsedControl"]:hover,
+[data-testid="stSidebarCollapsedControl"]:hover {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    border-radius: 5px;
 }
 
 /* =========================================================
