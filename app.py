@@ -304,7 +304,7 @@ elif page == "AI Chat":
         st.rerun()
 
 # =========================================================
-# 3. DOCUMENTS (Upload & Auto Graph)
+# 3. DOCUMENTS (Upload & Auto Graph with Power BI Style)
 # =========================================================
 elif page == "Documents":
     st.markdown("## 📄 Document Intelligence")
@@ -333,7 +333,7 @@ elif page == "Documents":
                             st.session_state.indexed_files.append(file.name)
                             st.success(f"Indexed {file.name} successfully!")
                             
-                            # ✅ இங்கே கிராப் உருவாக்கப்படுகிறது
+                            # ✅ Auto Graph Generation
                             st.markdown("---")
                             st.markdown("### 🕸️ Knowledge Graph for this Document")
                             
@@ -341,13 +341,27 @@ elif page == "Documents":
                                 graph = build_graph([{"text": text}], gemini_client=get_gemini_client())
                                 
                                 if graph.number_of_nodes() > 0:
+                                    # Power BI Style Stats
                                     stats = graph_statistics(graph)
-                                    col1, col2, col3 = st.columns(3)
-                                    col1.metric("Concepts", stats["concepts"])
-                                    col2.metric("Relationships", stats["relationships"])
-                                    col3.metric("Density", stats["density"])
+                                    c1, c2, c3 = st.columns(3)
+                                    c1.metric("Concepts", stats["concepts"])
+                                    c2.metric("Relationships", stats["relationships"])
+                                    c3.metric("Density", stats["density"])
 
                                     show_graph(graph)
+                                    
+                                    # Power BI Style Data Analysis
+                                    st.markdown("### 📊 Data Analysis")
+                                    tab1, tab2 = st.tabs(["⭐ Top Concepts", "🔗 Top Relationships"])
+                                    
+                                    with tab1:
+                                        concepts_df = get_top_concepts(graph, limit=10)
+                                        if concepts_df:
+                                            st.dataframe(concepts_df, use_container_width=True)
+                                    with tab2:
+                                        rel_df = get_top_relationships(graph, limit=10)
+                                        if rel_df:
+                                            st.dataframe(rel_df, use_container_width=True)
                                 else:
                                     st.warning("No concepts found in this document.")
                                     
@@ -377,7 +391,7 @@ elif page == "Research Discovery":
                 st.markdown(extract_ai_text(result))
 
 # =========================================================
-# 5. KNOWLEDGE GRAPH (User-Friendly)
+# 5. KNOWLEDGE GRAPH (Power BI Style)
 # =========================================================
 elif page == "Knowledge Graph":
     st.markdown("## 🕸️ Knowledge Graph")
@@ -403,7 +417,7 @@ elif page == "Knowledge Graph":
         show_graph(graph)
 
         st.divider()
-        st.markdown("### 📊 Data Analysis")
+        st.markdown("### 📊 Data Analysis (Power BI Style)")
         
         tab1, tab2 = st.tabs(["⭐ Top Concepts", "🔗 Top Relationships"])
         
