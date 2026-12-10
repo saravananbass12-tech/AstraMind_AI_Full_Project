@@ -304,13 +304,12 @@ elif page == "AI Chat":
         st.rerun()
 
 # =========================================================
-# 3. DOCUMENTS (Gemini Vision கொண்டது)
+# 3. DOCUMENTS (Auto Graph Link)
 # =========================================================
 elif page == "Documents":
     st.markdown("## 📄 Document Intelligence")
     if get_rag() is None: st.stop()
     
-    # Image formats சேர்க்கப்பட்டுள்ளன
     uploaded_files = st.file_uploader(
         "Upload Documents (PDF, DOCX, TXT, CSV, Images)", 
         type=["pdf", "docx", "txt", "csv", "png", "jpg", "jpeg"], 
@@ -323,11 +322,10 @@ elif page == "Documents":
                 if st.button(f"Index {file.name}", use_container_width=True):
                     try:
                         with st.spinner(f"Extracting text from {file.name}..."):
-                            # extract_text-க்கு gemini_client அனுப்பப்படுகிறது
                             text = extract_text(file.name, file.getvalue(), get_gemini_client())
                             
                             if not text.strip():
-                                st.error("No readable text found in this document/image.")
+                                st.error("No readable text found.")
                                 continue
                                 
                             chunks = split_document(text)
@@ -336,7 +334,15 @@ elif page == "Documents":
                             st.success(f"Indexed {file.name} successfully!")
                     except Exception as e: 
                         st.error(f"Error: {e}")
-    
+
+    # ✅ Auto Link to Knowledge Graph
+    if st.session_state.indexed_files:
+        st.divider()
+        st.markdown("### 🕸️ Knowledge Graph")
+        if st.button("👉 View Knowledge Graph for Indexed Documents", use_container_width=True):
+            st.session_state.selected_page = "Knowledge Graph"
+            st.rerun()
+
     st.divider()
     question = st.text_input("Ask a question about your documents")
     if st.button("🔍 Search", use_container_width=True):
