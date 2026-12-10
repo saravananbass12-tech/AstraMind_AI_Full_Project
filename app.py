@@ -5,8 +5,6 @@ import io
 
 import streamlit as st
 from dotenv import load_dotenv
-
-# Voice Output (Text to Speech)
 from gtts import gTTS
 
 from backend.config import (
@@ -116,14 +114,8 @@ def generate_chat_response(question):
     except Exception as error:
         return f"⚠️ Error: {str(error)}"
 
-# =========================================================
-# TEXT TO SPEECH (பேசும் வசதி)
-# =========================================================
-
 def play_text_to_speech(text):
-    """AI பதிலை ஆடியோவாக மாற்றி இயக்கும் ஃபங்ஷன்"""
     try:
-        # lang='ta' என்று மாற்றினால் தமிழில் பேசும்
         tts = gTTS(text=text, lang='en', slow=False)
         audio_fp = io.BytesIO()
         tts.write_to_fp(audio_fp)
@@ -254,7 +246,6 @@ elif page == "AI Chat":
         st.warning("AI service is not available.")
         st.stop()
 
-    # வெல்கம் கார்டு
     if len(st.session_state.messages) == 0:
         st.markdown("""
         <div class="welcome-card">
@@ -269,24 +260,19 @@ elif page == "AI Chat":
         </div>
         """, unsafe_allow_html=True)
 
-    # சாட் வரலாறு
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
             if message["role"] == "assistant":
                 play_text_to_speech(message["content"])
 
-    # 🎯 Native Chat Input (மொபைலில் சரியாக வேலை செய்யும்)
     prompt = st.chat_input("Ask AstraMind...")
 
-    # இன்புட் செயலாக்கம்
     if prompt:
-        # யூசர் மெசேஜ்
         st.session_state.messages.append({"role": "user", "content": prompt})
         with st.chat_message("user"):
             st.markdown(prompt)
 
-        # AI பதில்
         with st.chat_message("assistant"):
             with st.spinner("Thinking..."):
                 answer = generate_chat_response(prompt)
@@ -346,7 +332,11 @@ elif page == "Knowledge Graph":
     rag = get_rag()
     if rag and hasattr(rag, "documents") and rag.documents:
         graph = build_graph(rag.documents)
-        st.info(graph_summary(graph))
+        st.markdown(f"""
+        <div style="background: #111424; padding: 15px; border-radius: 10px; border: 1px solid #3b82f6; color: #ffffff; margin-bottom: 20px;">
+            <b style="color: #60a5fa;">Graph Summary:</b> {graph_summary(graph)}
+        </div>
+        """, unsafe_allow_html=True)
         show_graph(graph)
     else:
         st.warning("No documents indexed.")
