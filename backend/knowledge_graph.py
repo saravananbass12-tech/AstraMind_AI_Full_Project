@@ -13,7 +13,7 @@ from google.genai import types
 
 def build_graph(documents, gemini_client=None):
     """
-    Gemini AI-ஐப் பயன்படுத்தி ஆவணங்களில் இருந்து 
+    Gemini AI-ஐப் பயன்படுத்தி ஆவணங்களில் (PDF, CSV, Images) இருந்து 
     Entities மற்றும் Relationships-ஐ பிரித்தெடுத்து Graph உருவாக்குதல்.
     """
     graph = nx.Graph()
@@ -22,17 +22,22 @@ def build_graph(documents, gemini_client=None):
         _basic_fallback_build(documents, graph)
         return graph
 
+    # ஆவணங்களின் உரையை ஒன்றாக இணைத்தல்
     text_content = ""
     for doc in documents:
+        # RAG-ல் உள்ள டேட்டா dict ஆகவோ அல்லது string ஆகவோ இருக்கலாம்
         text_content += (doc.get("text", "") if isinstance(doc, dict) else str(doc)) + "\n"
     
+    # Gemini API-ன் லிமிட்டைத் தவிர்க்க 5000 எழுத்துக்கள் மட்டும்
     text_content = text_content[:5000]
 
     prompt = f"""
-    Analyze the following text and extract a Knowledge Graph.
+    Analyze the following text (extracted from PDF, CSV, or documents) and extract a Knowledge Graph.
+    Identify the main entities (Nodes) and how they relate to each other (Edges).
+    
     Return ONLY a valid JSON object with two lists: "nodes" and "edges".
     
-    Node format: {{"id": "EntityName", "type": "Concept/Technology/Person"}}
+    Node format: {{"id": "EntityName", "type": "Concept/Technology/Data/Person"}}
     Edge format: {{"source": "Entity1", "target": "Entity2", "relation": "is_a/part_of/uses/related_to"}}
     
     Text:
@@ -41,7 +46,7 @@ def build_graph(documents, gemini_client=None):
 
     try:
         response = gemini_client.models.generate_content(
-            model="models/gemini-1.5-flash", # 404 எரரைத் தவிர்க்க
+            model="models/gemini-1.5-flash", # 404 எரரைத் தவிர்க்க 'models/' சேர்க்கப்பட்டுள்ளது
             contents=prompt,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
@@ -64,7 +69,7 @@ def build_graph(documents, gemini_client=None):
                     graph.add_edge(source, target, relation=edge.get("relation", "related"), weight=1)
                     
     except Exception as e:
-        # AI தோல்வியடைந்தால் Fallback
+        # AI தோல்வியடைந்தால் Fallback முறைக்கு மாறு
         _basic_fallback_build(documents, graph)
 
     return graph
@@ -74,6 +79,7 @@ def build_graph(documents, gemini_client=None):
 # =========================================================
 
 def _basic_fallback_build(documents, graph):
+    """AI எரர் வந்தால், வார்த்தைகளை வைத்து கிராப் உருவாக்கும்."""
     STOPWORDS = set("the and for that with from this have into about your their there which while where when what how why are was were been being has had can could should would will shall not but also than then them they you our use using used based model models data system systems research paper papers".split())
     
     all_counts = Counter()
@@ -99,6 +105,7 @@ def _basic_fallback_build(documents, graph):
                     else:
                         graph.add_edge(first, second, weight=1)
 
+    # தனிமையான முனைகளை (Isolated nodes) நீக்கு
     graph.remove_nodes_from(list(nx.isolates(graph)))
 
 # =========================================================
@@ -139,12 +146,14 @@ def show_graph(graph):
     positions = nx.spring_layout(graph, seed=42, k=0.8)
 
     # முனைகளின் வண்ணம் அவற்றின் வகையைப் (Type) பொருத்து மாறும்
-    color_map = {"Concept": "#3b82f6", "Technology": "#8b5cf6", "Person": "#10b981", "Word": "#64748b"}
+    color_map = {"Concept": "#3b82f6", "Technology": "#8b5cf6", "Data": "#f59e0b", "Person": "#10b981", "Word": "#64748b"}
     node_colors = [color_map.get(graph.nodes[node].get("type", "Concept"), "#3b82f6") for node in graph.nodes()]
 
+    # முனைகளின் அளவு (இணைப்புகளின் எண்ணிக்கையைப் பொருத்து)
     node_sizes = [1000 + len(graph[node]) * 200 for node in graph.nodes()]
     edge_widths = [0.5 + graph[u][v].get("weight", 1) * 0.5 for u, v in graph.edges()]
 
+    # வரைதல்
     nx.draw_networkx_nodes(graph, positions, node_size=node_sizes, node_color=node_colors, edgecolors='#ffffff', linewidths=1.5, ax=ax)
     nx.draw_networkx_edges(graph, positions, width=edge_widths, edge_color='#475569', alpha=0.6, ax=ax)
     nx.draw_networkx_labels(graph, positions, font_size=9, font_color='#f8fafc', font_family='sans-serif', ax=ax)
