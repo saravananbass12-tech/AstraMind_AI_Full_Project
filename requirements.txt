@@ -11,6 +11,7 @@ networkx>=3.2
 requests>=2.31.0
 matplotlib
 docx2txt
+pyvis
 python-docx
 Pillow
 gTTS
