@@ -21,7 +21,9 @@ from backend.knowledge_graph import (
     build_graph, 
     graph_summary, 
     show_graph, 
-    graph_statistics
+    graph_statistics, 
+    get_top_concepts, 
+    get_top_relationships
 )
 from backend.chat_history import save_chat, list_chats, load_chat
 
@@ -126,7 +128,7 @@ def play_text_to_speech(text):
         tts.write_to_fp(audio_fp)
         st.audio(audio_fp, format="audio/mp3")
     except Exception as e:
-        pass
+        pass 
 
 # =========================================================
 # SIDEBAR NAVIGATION
@@ -302,23 +304,39 @@ elif page == "AI Chat":
         st.rerun()
 
 # =========================================================
-# 3. DOCUMENTS
+# 3. DOCUMENTS (Gemini Vision கொண்டது)
 # =========================================================
 elif page == "Documents":
     st.markdown("## 📄 Document Intelligence")
     if get_rag() is None: st.stop()
-    uploaded_files = st.file_uploader("Upload Documents", type=["pdf", "docx", "txt", "csv"], accept_multiple_files=True)
+    
+    # Image formats சேர்க்கப்பட்டுள்ளன
+    uploaded_files = st.file_uploader(
+        "Upload Documents (PDF, DOCX, TXT, CSV, Images)", 
+        type=["pdf", "docx", "txt", "csv", "png", "jpg", "jpeg"], 
+        accept_multiple_files=True
+    )
+    
     if uploaded_files:
         for file in uploaded_files:
             if file.name not in st.session_state.indexed_files:
                 if st.button(f"Index {file.name}", use_container_width=True):
                     try:
-                        text = extract_text(file.name, file.getvalue())
-                        chunks = split_document(text)
-                        get_rag().add_chunks(file.name, chunks)
-                        st.session_state.indexed_files.append(file.name)
-                        st.success("Indexed!")
-                    except Exception as e: st.error(f"Error: {e}")
+                        with st.spinner(f"Extracting text from {file.name}..."):
+                            # extract_text-க்கு gemini_client அனுப்பப்படுகிறது
+                            text = extract_text(file.name, file.getvalue(), get_gemini_client())
+                            
+                            if not text.strip():
+                                st.error("No readable text found in this document/image.")
+                                continue
+                                
+                            chunks = split_document(text)
+                            get_rag().add_chunks(file.name, chunks)
+                            st.session_state.indexed_files.append(file.name)
+                            st.success(f"Indexed {file.name} successfully!")
+                    except Exception as e: 
+                        st.error(f"Error: {e}")
+    
     st.divider()
     question = st.text_input("Ask a question about your documents")
     if st.button("🔍 Search", use_container_width=True):
@@ -342,7 +360,7 @@ elif page == "Research Discovery":
                 st.markdown(extract_ai_text(result))
 
 # =========================================================
-# 5. KNOWLEDGE GRAPH
+# 5. KNOWLEDGE GRAPH (User-Friendly)
 # =========================================================
 elif page == "Knowledge Graph":
     st.markdown("## 🕸️ Knowledge Graph")
@@ -350,9 +368,8 @@ elif page == "Knowledge Graph":
     client = get_gemini_client() 
 
     if rag and hasattr(rag, "documents") and rag.documents and client:
-        # AI-ஐ அழைக்காமல் நேரடியாக வார்த்தைகளை வைத்து கிராப் உருவாக்குதல் (404 எரரைத் தவிர்க்க)
-        with st.spinner("Building Knowledge Graph..."):
-            graph = build_graph(rag.documents)
+        with st.spinner("Building Intelligent Knowledge Graph with AI..."):
+            graph = build_graph(rag.documents, gemini_client=client)
         
         stats = graph_statistics(graph)
         col1, col2, col3 = st.columns(3)
@@ -367,6 +384,25 @@ elif page == "Knowledge Graph":
         """, unsafe_allow_html=True)
         
         show_graph(graph)
+
+        st.divider()
+        st.markdown("### 📊 Data Analysis")
+        
+        tab1, tab2 = st.tabs(["⭐ Top Concepts", "🔗 Top Relationships"])
+        
+        with tab1:
+            concepts_df = get_top_concepts(graph, limit=15)
+            if concepts_df:
+                st.dataframe(concepts_df, use_container_width=True)
+            else:
+                st.info("No concepts available.")
+                
+        with tab2:
+            rel_df = get_top_relationships(graph, limit=15)
+            if rel_df:
+                st.dataframe(rel_df, use_container_width=True)
+            else:
+                st.info("No relationships available.")
     else:
         st.warning("Please upload and index documents first.")
 
