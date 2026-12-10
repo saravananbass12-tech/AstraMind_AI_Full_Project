@@ -304,7 +304,7 @@ elif page == "AI Chat":
         st.rerun()
 
 # =========================================================
-# 3. DOCUMENTS (Auto Graph Link)
+# 3. DOCUMENTS (Upload & Auto Graph)
 # =========================================================
 elif page == "Documents":
     st.markdown("## 📄 Document Intelligence")
@@ -332,17 +332,28 @@ elif page == "Documents":
                             get_rag().add_chunks(file.name, chunks)
                             st.session_state.indexed_files.append(file.name)
                             st.success(f"Indexed {file.name} successfully!")
+                            
+                            # ✅ இங்கே கிராப் உருவாக்கப்படுகிறது
+                            st.markdown("---")
+                            st.markdown("### 🕸️ Knowledge Graph for this Document")
+                            
+                            with st.spinner("Generating Knowledge Graph..."):
+                                graph = build_graph([{"text": text}], gemini_client=get_gemini_client())
+                                
+                                if graph.number_of_nodes() > 0:
+                                    stats = graph_statistics(graph)
+                                    col1, col2, col3 = st.columns(3)
+                                    col1.metric("Concepts", stats["concepts"])
+                                    col2.metric("Relationships", stats["relationships"])
+                                    col3.metric("Density", stats["density"])
+
+                                    show_graph(graph)
+                                else:
+                                    st.warning("No concepts found in this document.")
+                                    
                     except Exception as e: 
                         st.error(f"Error: {e}")
-
-    # ✅ Auto Link to Knowledge Graph
-    if st.session_state.indexed_files:
-        st.divider()
-        st.markdown("### 🕸️ Knowledge Graph")
-        if st.button("👉 View Knowledge Graph for Indexed Documents", use_container_width=True):
-            st.session_state.selected_page = "Knowledge Graph"
-            st.rerun()
-
+    
     st.divider()
     question = st.text_input("Ask a question about your documents")
     if st.button("🔍 Search", use_container_width=True):
