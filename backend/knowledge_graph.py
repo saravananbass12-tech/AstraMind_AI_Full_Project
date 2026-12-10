@@ -145,14 +145,28 @@ def show_graph(graph):
         directed=False
     )
     
-    # இயல்பான இயக்கங்களை (Physics) அமைத்தல்
-    net.repulsion(
-        node_distance=200,
-        central_gravity=0.2,
-        spring_length=200,
-        spring_strength=0.05,
-        damping=0.09
-    )
+    # ✅ Physics Settings (முனைகள் சரியாகப் பரவி, தொடர்புகள் தெளிவாகத் தெரிய)
+    net.set_options("""
+    var options = {
+      "physics": {
+        "forceAtlas2Based": {
+          "gravitationalConstant": -100,
+          "centralGravity": 0.01,
+          "springLength": 200,
+          "springConstant": 0.08
+        },
+        "maxVelocity": 50,
+        "solver": "forceAtlas2Based",
+        "timestep": 0.35,
+        "stabilization": {"iterations": 150}
+      },
+      "edges": {
+        "smooth": {
+          "type": "continuous"
+        }
+      }
+    }
+    """)
 
     # வண்ணங்கள் (Types அடிப்படையில்)
     color_map = {
@@ -160,33 +174,42 @@ def show_graph(graph):
         "Technology": "#3b82f6",  # நீலம்
         "Data": "#10b981",        # பச்சை
         "Person": "#f59e0b",      # மஞ்சள்
-        "Word": "#8b5cf6"         # ஊதா
+        "Word": "#8b5cf6",        # ஊதா
+        "Field": "#ec4899"        # இளஞ்சிவப்பு
     }
 
-    # முனைகளைச் சேர்த்தல் (Nodes)
+    # முனைகளைச் சேர்க்க (Nodes)
     for node, data in graph.nodes(data=True):
         node_type = data.get("type", "Concept")
         color = color_map.get(node_type, "#64748b")
-        size = 15 + (data.get("frequency", 1) * 2)
+        
+        # முனையின் அளவு (Frequency அடிப்படையில்)
+        size = 15 + (data.get("frequency", 1) * 3)
         
         net.add_node(
             node, 
             label=node, 
             title=f"Type: {node_type}\nFrequency: {data.get('frequency', 1)}",
             color=color,
-            size=size
+            size=size,
+            font={"size": 14, "color": "#ffffff"}
         )
 
-    # இணைப்புகளைச் சேர்த்தல் (Edges)
+    # இணைப்புகளைச் சேர்க்க (Edges)
     for source, target, data in graph.edges(data=True):
         weight = data.get("weight", 1)
         relation = data.get("relation", "related")
+        
+        # இணைப்பின் தடிமன் (Weight அடிப்படையில்)
+        edge_width = 1 + (weight * 0.5)
+        
         net.add_edge(
             source, 
             target, 
             value=weight, 
             title=relation,
-            color="#475569"
+            color="#64748b",
+            width=edge_width
         )
 
     # HTML-ஐ உருவாக்கி Streamlit-ல் காட்டுதல்
