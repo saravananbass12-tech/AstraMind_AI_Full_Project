@@ -4,39 +4,19 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Orbitron:wght@400;700;900&display=swap');
 
-/* மெனு மற்றும் ஃபூட்டரை மறைத்தல் (ஹெடரை மறைக்கக் கூடாது) */
+/* மெனு மற்றும் ஃபூட்டரை மறைத்தல் */
 #MainMenu, footer { visibility: hidden; }
-header { 
-    background: transparent !important; 
-    box-shadow: none !important;
-}
+header { background: transparent !important; }
 
-/* =========================================================
-   🎯 மெனு ஐகான் (>>) வெள்ளை நிறமாக மாற்றுதல் (மிக வலுவான CSS)
-   ========================================================= */
-
-/* கன்டெய்னர் மற்றும் பட்டன் வடிவமைப்பு */
-[data-testid="collapsedControl"], 
-[data-testid="stSidebarCollapsedControl"],
-button[kind="header"] {
+/* 🎯 மெனு ஐகான் (>>) வெள்ளை நிறமாக மாற்றுதல் */
+[data-testid="collapsedControl"] {
     color: #ffffff !important;
     background-color: transparent !important;
 }
-
-/* உள்ளே உள்ள SVG மற்றும் பாதைகளை (Paths) வெள்ளையாக்குதல் */
-[data-testid="collapsedControl"] svg,
-[data-testid="stSidebarCollapsedControl"] svg,
-button[kind="header"] svg {
+[data-testid="collapsedControl"] svg {
     fill: #ffffff !important;
     stroke: #ffffff !important;
     color: #ffffff !important;
-}
-
-/* ஐகான் மீது கிளிக் செய்யும் போது அல்லது ஹோவர் செய்யும் போது */
-[data-testid="collapsedControl"]:hover,
-[data-testid="stSidebarCollapsedControl"]:hover {
-    background-color: rgba(255, 255, 255, 0.1) !important;
-    border-radius: 5px;
 }
 
 /* முழு ஆப்பின் பின்னணி */
@@ -68,6 +48,23 @@ button[kind="header"] svg {
 /* எழுத்துருக்கள் */
 h1, h2, h3 { color: #f8fafc; font-family: 'Orbitron', sans-serif; }
 p, label, span { color: #cbd5e1; }
+
+/* =========================================================
+   🎯 Knowledge Graph தகவல் பெட்டி மற்றும் Alert சரிசெய்தல்
+   ========================================================= */
+.stAlert {
+    background-color: #111424 !important;
+    color: #e2e8f0 !important;
+    border: 1px solid #3b82f6 !important;
+}
+.stAlert p {
+    color: #e2e8f0 !important;
+}
+
+/* Fork மற்றும் GitHub ஐகான்களை மறைத்தல் */
+#GithubIcon, .stAppHeader {
+    display: none !important;
+}
 
 /* =========================================================
    🎯 சாட் மெசேஜ் வடிவமைப்பு (Chat Message Formatting)
@@ -108,14 +105,6 @@ p, label, span { color: #cbd5e1; }
     margin-bottom: 8px !important;
 }
 
-[data-testid="stChatMessage"] code {
-    background-color: #0a0f1f !important;
-    color: #f8fafc !important;
-    padding: 2px 6px !important;
-    border-radius: 5px !important;
-    font-family: monospace !important;
-}
-
 /* =========================================================
    நியான் கார்டுகள் (Neon Cards)
    ========================================================= */
@@ -128,14 +117,6 @@ p, label, span { color: #cbd5e1; }
     box-shadow: 0 0 20px rgba(59, 130, 246, 0.15), inset 0 0 10px rgba(59, 130, 246, 0.1);
     backdrop-filter: blur(12px);
 }
-
-.neon-card h2, .neon-card h3, .welcome-card h3 {
-    color: #60a5fa;
-    font-family: 'Orbitron', sans-serif;
-    font-size: 18px;
-    letter-spacing: 1px;
-}
-.neon-card p, .welcome-card p { color: #94a3b8; font-size: 13px; }
 
 .option-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
 .option-item {
@@ -152,19 +133,6 @@ p, label, span { color: #cbd5e1; }
 .option-item:hover { background: #1c2136; border-color: #5c3cff; }
 .option-title { color: #ffffff; font-size: 13px; font-weight: 600; }
 .option-desc { color: #8b92a5; font-size: 11px; line-height: 1.3; }
-
-/* System Status Bar */
-.status-bar {
-    background: linear-gradient(90deg, rgba(6, 78, 59, 0.5), rgba(6, 78, 59, 0.1));
-    border: 1px solid #10b981;
-    border-radius: 50px;
-    padding: 12px 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
-    margin-bottom: 20px;
-}
 
 /* =========================================================
    பட்டன்கள் (Global Buttons)
@@ -221,9 +189,6 @@ p, label, span { color: #cbd5e1; }
     border: none !important;
     box-shadow: 0 2px 10px rgba(0, 102, 255, 0.3) !important;
 }
-[data-testid="stChatInput"] button:hover {
-    background-color: #0052cc !important;
-}
 
 /* =========================================================
    உள்ளீட்டுப் பெட்டிகள் (Text Inputs - Documents)
@@ -234,10 +199,8 @@ p, label, span { color: #cbd5e1; }
     border-radius: 15px !important;
     color: #fff !important;
     padding: 15px !important;
-    box-shadow: 0 0 10px rgba(59, 130, 246, 0.2) !important;
 }
 
-/* File Uploader Box */
 [data-testid="stFileUploader"] {
     background: rgba(15, 23, 42, 0.5) !important;
     border: 2px dashed #3b82f6 !important;
@@ -249,24 +212,16 @@ p, label, span { color: #cbd5e1; }
    📱 மொபைல் திரைக்கு ஏற்ப மாறும் டிசைன்
    ========================================================= */
 @media (max-width: 768px) {
-    h2 { font-size: 18px !important; }
     [data-testid="column"] {
         width: 100% !important;
         flex: 1 1 100% !important;
         min-width: 100% !important;
         margin-bottom: 8px;
     }
-    
     [data-testid="stChatInput"] {
         width: 95% !important;
         bottom: 50px !important; 
     }
-    
-    [data-testid="stChatMessage"] .stMarkdown {
-        padding: 15px !important;
-        font-size: 14px !important;
-    }
-    
     [data-testid="stSidebar"] {
         min-width: 260px !important;
     }
