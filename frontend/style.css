@@ -4,27 +4,38 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Orbitron:wght@400;700;900&display=swap');
 
-/* Fork மற்றும் GitHub ஐகான்களை மறைத்தல் */
-#MainMenu, footer, .stAppHeader { visibility: hidden; }
-header { background: transparent !important; }
+/* Main Menu மற்றும் Footer-ஐ மட்டும் மறை (Header-ஐ மறைக்கக் கூடாது) */
+#MainMenu, footer { visibility: hidden; }
+
+/* Header-ஐ வெளிப்படையாக (Transparent) மாற்று */
+header { 
+    background: transparent !important; 
+    box-shadow: none !important;
+}
 
 /* =========================================================
-   🎯 மெனு ஐகான் (>>) வெள்ளை நிறமாக மாற்றுதல் (மிக வலுவான CSS)
+   🎯 மெனு ஐகான் (>>) வெள்ளை நிறமாக மாற்றுதல் - மிக வலுவான CSS
    ========================================================= */
 [data-testid="collapsedControl"], 
 [data-testid="stSidebarCollapsedControl"],
-button[kind="header"] {
+button[kind="header"],
+[data-testid="stHeader"] button {
     color: #ffffff !important;
     background-color: transparent !important;
-    z-index: 99999 !important;
+    z-index: 999999 !important;
     display: block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
 }
 
+/* SVG மற்றும் Path-ஐ வெள்ளையாக்கு */
 [data-testid="collapsedControl"] svg,
 [data-testid="stSidebarCollapsedControl"] svg,
 button[kind="header"] svg,
+[data-testid="stHeader"] button svg,
 [data-testid="collapsedControl"] path,
-[data-testid="stSidebarCollapsedControl"] path {
+[data-testid="stSidebarCollapsedControl"] path,
+[data-testid="stHeader"] path {
     fill: #ffffff !important;
     stroke: #ffffff !important;
     color: #ffffff !important;
@@ -50,31 +61,26 @@ button[kind="header"] svg,
     background: linear-gradient(180deg, #0a0f1f 0%, #050814 100%);
     border-right: 1px solid #1e293b;
 }
-[data-testid="stSidebar"] h1 {
-    color: #60a5fa;
-    font-family: 'Orbitron', sans-serif;
-}
+[data-testid="stSidebar"] h1 { color: #60a5fa; font-family: 'Orbitron', sans-serif; }
 
 /* எழுத்துருக்கள் */
 h1, h2, h3 { color: #f8fafc; font-family: 'Orbitron', sans-serif; }
 p, label, span { color: #cbd5e1; }
 
 /* =========================================================
-   🎯 Dataframes (Power BI Style Dark Theme) - வெள்ளை நிறம் நீக்கம்
+   🎯 Dataframes (Power BI Style Dark Theme)
    ========================================================= */
 [data-testid="stDataFrame"] {
     background-color: #111424 !important;
     border-radius: 10px;
     border: 1px solid #3b82f6 !important;
 }
-
 [data-testid="stDataFrame"] div[role="columnheader"] {
     background-color: #0a0f1f !important;
     color: #60a5fa !important;
     font-weight: bold;
     border-bottom: 1px solid #3b82f6 !important;
 }
-
 [data-testid="stDataFrame"] div[role="gridcell"] {
     background-color: #111424 !important;
     color: #e2e8f0 !important;
@@ -82,29 +88,24 @@ p, label, span { color: #cbd5e1; }
 }
 
 /* =========================================================
-   🎯 Tabs (Top Concepts / Top Relationships) - சிவப்பு கோடு நீக்கம்
+   🎯 Tabs (Top Concepts / Top Relationships)
    ========================================================= */
 .stTabs [data-baseweb="tab-list"] {
     gap: 20px;
     background-color: transparent;
     border-bottom: 1px solid #1e2235 !important;
 }
-
 .stTabs [data-baseweb="tab"] {
     height: 50px;
     white-space: pre-wrap;
     background-color: transparent !important;
     color: #94a3b8 !important;
 }
-
-/* தேர்ந்தெடுக்கப்பட்ட டேப் (Active Tab) - நீல நிறம் */
 .stTabs [aria-selected="true"] {
     color: #60a5fa !important;
     border-bottom: 3px solid #3b82f6 !important;
     background-color: transparent !important;
 }
-
-/* சிவப்பு நிற அண்டர்லைனை மறைத்தல் */
 .stTabs [data-baseweb="tab-highlight"] {
     background-color: transparent !important;
 }
@@ -160,7 +161,6 @@ p, label, span { color: #cbd5e1; }
     max-width: 800px !important; 
     z-index: 9999 !important;
 }
-
 [data-testid="stChatInput"] textarea {
     color: #000000 !important;
     background-color: #ffffff !important;
@@ -169,7 +169,6 @@ p, label, span { color: #cbd5e1; }
 [data-testid="stChatInput"] textarea::placeholder {
     color: #888888 !important;
 }
-
 [data-testid="stChatInput"] button {
     background-color: #0066ff !important;
     color: white !important;
