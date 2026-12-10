@@ -17,7 +17,14 @@ from backend.langchain_engine import get_resources
 from backend.document_processor import extract_text, split_document
 from backend.rag_pipeline import answer_with_context
 from backend.research_engine import search_arxiv, search_semantic_scholar, research_topic
-from backend.knowledge_graph import build_graph, graph_summary, show_graph, graph_statistics, get_top_concepts, get_top_relationships
+from backend.knowledge_graph import (
+    build_graph, 
+    graph_summary, 
+    show_graph, 
+    graph_statistics, 
+    get_top_concepts, 
+    get_top_relationships
+)
 from backend.chat_history import save_chat, list_chats, load_chat
 
 # =========================================================
@@ -325,21 +332,41 @@ elif page == "Research Discovery":
                 play_text_to_speech(extract_ai_text(result))
 
 # =========================================================
-# 5. KNOWLEDGE GRAPH
+# 5. KNOWLEDGE GRAPH (AI-Powered)
 # =========================================================
 elif page == "Knowledge Graph":
     st.markdown("## 🕸️ Knowledge Graph")
     rag = get_rag()
-    if rag and hasattr(rag, "documents") and rag.documents:
-        graph = build_graph(rag.documents)
+    client = get_gemini_client() 
+
+    if rag and hasattr(rag, "documents") and rag.documents and client:
+        with st.spinner("Building Intelligent Knowledge Graph with AI..."):
+            graph = build_graph(rag.documents, gemini_client=client)
+        
+        stats = graph_statistics(graph)
+        col1, col2, col3 = st.columns(3)
+        col1.metric("Concepts", stats["concepts"])
+        col2.metric("Relationships", stats["relationships"])
+        col3.metric("Density", stats["density"])
+
         st.markdown(f"""
-        <div style="background: #111424; padding: 15px; border-radius: 10px; border: 1px solid #3b82f6; color: #ffffff; margin-bottom: 20px;">
+        <div style="background: #111424; padding: 15px; border-radius: 10px; border: 1px solid #3b82f6; color: #ffffff; margin-bottom: 20px; margin-top: 20px;">
             <b style="color: #60a5fa;">Graph Summary:</b> {graph_summary(graph)}
         </div>
         """, unsafe_allow_html=True)
+        
         show_graph(graph)
+
+        with st.expander("⭐ Top Concepts & Relationships"):
+            col1, col2 = st.columns(2)
+            with col1:
+                st.write("**Top Concepts:**")
+                st.dataframe(get_top_concepts(graph))
+            with col2:
+                st.write("**Top Relationships:**")
+                st.dataframe(get_top_relationships(graph))
     else:
-        st.warning("No documents indexed.")
+        st.warning("Please upload and index documents first, or check AI connection.")
 
 # =========================================================
 # 6. CHAT HISTORY
