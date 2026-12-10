@@ -304,7 +304,7 @@ elif page == "AI Chat":
         st.rerun()
 
 # =========================================================
-# 3. DOCUMENTS (Upload & Auto Graph with Power BI Style)
+# 3. DOCUMENTS (Upload & Auto Graph)
 # =========================================================
 elif page == "Documents":
     st.markdown("## 📄 Document Intelligence")
@@ -333,7 +333,7 @@ elif page == "Documents":
                             st.session_state.indexed_files.append(file.name)
                             st.success(f"Indexed {file.name} successfully!")
                             
-                            # ✅ Auto Graph Generation & Power BI Analysis
+                            # ✅ இங்கே கிராப் உருவாக்கப்படுகிறது
                             st.markdown("---")
                             st.markdown(f"### 🕸️ Knowledge Graph for **{file.name}**")
                             
@@ -341,17 +341,15 @@ elif page == "Documents":
                                 graph = build_graph([{"text": text}], gemini_client=get_gemini_client())
                                 
                                 if graph.number_of_nodes() > 0:
-                                    # Power BI Style Stats Cards
                                     stats = graph_statistics(graph)
-                                    c1, c2, c3 = st.columns(3)
-                                    c1.metric("Concepts", stats["concepts"])
-                                    c2.metric("Relationships", stats["relationships"])
-                                    c3.metric("Density", stats["density"])
+                                    col1, col2, col3 = st.columns(3)
+                                    col1.metric("Concepts", stats["concepts"])
+                                    col2.metric("Relationships", stats["relationships"])
+                                    col3.metric("Density", stats["density"])
 
-                                    # Graph Draw
                                     show_graph(graph)
                                     
-                                    # Power BI Style Data Analysis Tables
+                                    # Data Analysis Tables
                                     st.markdown("### 📊 Data Analysis")
                                     tab1, tab2 = st.tabs(["⭐ Top Concepts", "🔗 Top Relationships"])
                                     
@@ -392,51 +390,89 @@ elif page == "Research Discovery":
                 st.markdown(extract_ai_text(result))
 
 # =========================================================
-# 5. KNOWLEDGE GRAPH (Power BI Style)
+# 5. KNOWLEDGE GRAPH (Direct Upload)
 # =========================================================
 elif page == "Knowledge Graph":
     st.markdown("## 🕸️ Knowledge Graph")
-    rag = get_rag()
-    client = get_gemini_client() 
-
-    if rag and hasattr(rag, "documents") and rag.documents and client:
-        with st.spinner("Building Intelligent Knowledge Graph with AI..."):
-            graph = build_graph(rag.documents, gemini_client=client)
+    
+    st.markdown("### 📁 Upload a File to Generate Graph")
+    uploaded_file = st.file_uploader(
+        "Upload CSV, PDF, or TXT to build a Knowledge Graph", 
+        type=["csv", "pdf", "txt", "docx"], 
+        key="kg_uploader"
+    )
+    
+    if uploaded_file is not None:
+        client = get_gemini_client()
         
-        stats = graph_statistics(graph)
-        col1, col2, col3 = st.columns(3)
-        col1.metric("Concepts", stats["concepts"])
-        col2.metric("Relationships", stats["relationships"])
-        col3.metric("Density", stats["density"])
-
-        st.markdown(f"""
-        <div style="background: #111424; padding: 15px; border-radius: 10px; border: 1px solid #3b82f6; color: #ffffff; margin-bottom: 20px; margin-top: 20px;">
-            <b style="color: #60a5fa;">Graph Summary:</b> {graph_summary(graph)}
-        </div>
-        """, unsafe_allow_html=True)
-        
-        show_graph(graph)
-
-        st.divider()
-        st.markdown("### 📊 Data Analysis (Power BI Style)")
-        
-        tab1, tab2 = st.tabs(["⭐ Top Concepts", "🔗 Top Relationships"])
-        
-        with tab1:
-            concepts_df = get_top_concepts(graph, limit=15)
-            if concepts_df:
-                st.dataframe(concepts_df, use_container_width=True)
+        if client is None:
+            st.error("AI Service is not connected.")
+            st.stop()
+            
+        with st.spinner(f"Analyzing {uploaded_file.name} and building graph..."):
+            # உரையைப் பிரித்தெடு
+            text = extract_text(uploaded_file.name, uploaded_file.getvalue(), client)
+            
+            if not text.strip():
+                st.warning("No readable text found in this file.")
             else:
-                st.info("No concepts available.")
+                # கிராப் உருவாக்கு
+                graph = build_graph([{"text": text}], gemini_client=client)
                 
-        with tab2:
-            rel_df = get_top_relationships(graph, limit=15)
-            if rel_df:
-                st.dataframe(rel_df, use_container_width=True)
-            else:
-                st.info("No relationships available.")
+                if graph.number_of_nodes() > 0:
+                    # Power BI Style Stats
+                    stats = graph_statistics(graph)
+                    col1, col2, col3 = st.columns(3)
+                    col1.metric("Concepts", stats["concepts"])
+                    col2.metric("Relationships", stats["relationships"])
+                    col3.metric("Density", stats["density"])
+
+                    st.markdown(f"""
+                    <div style="background: #111424; padding: 15px; border-radius: 10px; border: 1px solid #3b82f6; color: #ffffff; margin-bottom: 20px; margin-top: 20px;">
+                        <b style="color: #60a5fa;">Graph Summary:</b> {graph_summary(graph)}
+                    </div>
+                    """, unsafe_allow_html=True)
+                    
+                    show_graph(graph)
+
+                    st.divider()
+                    st.markdown("### 📊 Data Analysis")
+                    
+                    tab1, tab2 = st.tabs(["⭐ Top Concepts", "🔗 Top Relationships"])
+                    
+                    with tab1:
+                        concepts_df = get_top_concepts(graph, limit=15)
+                        if concepts_df:
+                            st.dataframe(concepts_df, use_container_width=True)
+                        else:
+                            st.info("No concepts available.")
+                            
+                    with tab2:
+                        rel_df = get_top_relationships(graph, limit=15)
+                        if rel_df:
+                            st.dataframe(rel_df, use_container_width=True)
+                        else:
+                            st.info("No relationships available.")
+                            
+                else:
+                    st.warning("Could not extract concepts from this file.")
+                    
     else:
-        st.warning("Please upload and index documents first.")
+        # ஃபைல் அப்லோட் செய்யவில்லை என்றால், முந்தைய ஆவணங்களைக் காட்டு
+        rag = get_rag()
+        if rag and hasattr(rag, "documents") and rag.documents:
+            st.info("Showing graph for previously indexed documents.")
+            client = get_gemini_client()
+            if client:
+                graph = build_graph(rag.documents, gemini_client=client)
+                stats = graph_statistics(graph)
+                col1, col2, col3 = st.columns(3)
+                col1.metric("Concepts", stats["concepts"])
+                col2.metric("Relationships", stats["relationships"])
+                col3.metric("Density", stats["density"])
+                show_graph(graph)
+        else:
+            st.info("Please upload a file above to generate a Knowledge Graph.")
 
 # =========================================================
 # 6. CHAT HISTORY
