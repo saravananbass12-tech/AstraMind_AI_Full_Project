@@ -21,9 +21,7 @@ from backend.knowledge_graph import (
     build_graph, 
     graph_summary, 
     show_graph, 
-    graph_statistics, 
-    get_top_concepts, 
-    get_top_relationships
+    graph_statistics
 )
 from backend.chat_history import save_chat, list_chats, load_chat
 
@@ -64,6 +62,8 @@ if "messages" not in st.session_state:
     st.session_state.messages = []
 if "current_chat_name" not in st.session_state:
     st.session_state.current_chat_name = "AstraMind Chat"
+if "pending_prompt" not in st.session_state:
+    st.session_state.pending_prompt = None
 if "indexed_files" not in st.session_state:
     st.session_state.indexed_files = []
 if "chat_model" not in st.session_state:
@@ -126,7 +126,7 @@ def play_text_to_speech(text):
         tts.write_to_fp(audio_fp)
         st.audio(audio_fp, format="audio/mp3")
     except Exception as e:
-        pass # டெக்ஸ்ட் டூ ஸ்பீச் தோல்வியடைந்தால் அமைதியாக இருக்கும்
+        pass
 
 # =========================================================
 # SIDEBAR NAVIGATION
@@ -251,7 +251,6 @@ elif page == "AI Chat":
         st.warning("AI service is not available.")
         st.stop()
 
-    # வெல்கம் கார்டு (புதிய சாட் தொடங்கும் போது மட்டும்)
     if len(st.session_state.messages) == 0:
         st.markdown("""
         <div class="welcome-card">
@@ -260,7 +259,6 @@ elif page == "AI Chat":
         </div>
         """, unsafe_allow_html=True)
 
-        # 🎯 Build Knowledge Graph பட்டன் இங்கே வேலை செய்யும்
         col1, col2 = st.columns(2)
         with col1:
             if st.button("📄 Explain a research paper", use_container_width=True):
@@ -277,14 +275,12 @@ elif page == "AI Chat":
                 st.session_state.pending_prompt = "Summarize the uploaded document."
                 st.rerun()
 
-    # சாட் வரலாறு
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
             if message["role"] == "assistant":
                 play_text_to_speech(message["content"])
 
-    # சாட் இன்புட்
     prompt = st.chat_input("Ask AstraMind...")
 
     if "pending_prompt" in st.session_state and st.session_state.pending_prompt:
@@ -354,8 +350,9 @@ elif page == "Knowledge Graph":
     client = get_gemini_client() 
 
     if rag and hasattr(rag, "documents") and rag.documents and client:
-        with st.spinner("Building Intelligent Knowledge Graph with AI..."):
-            graph = build_graph(rag.documents, gemini_client=client)
+        # AI-ஐ அழைக்காமல் நேரடியாக வார்த்தைகளை வைத்து கிராப் உருவாக்குதல் (404 எரரைத் தவிர்க்க)
+        with st.spinner("Building Knowledge Graph..."):
+            graph = build_graph(rag.documents)
         
         stats = graph_statistics(graph)
         col1, col2, col3 = st.columns(3)
