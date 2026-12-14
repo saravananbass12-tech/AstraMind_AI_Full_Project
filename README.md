@@ -1,3 +1,16 @@
+<div align="center">
+
+### 🚀 AstraMind AI – Live Demo
+
+<a href="https://astramindaifullproject-4yxzs2ofddwsw4hgzqlape.streamlit.app/">
+  <img src="https://static.streamlit.io/badges/streamlit_badge_black_white.svg" alt="Open AstraMind AI">
+</a>
+
+</div>
+
+
+
+
 # AstraMind AI – Autonomous Research System
 
 A Streamlit research assistant using Google Gemini API, LangChain, local JSON vector retrieval, document Q&A, image analysis, voice input/output, research discovery and a simple NetworkX knowledge graph.
