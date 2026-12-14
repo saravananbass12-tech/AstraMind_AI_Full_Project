@@ -9,12 +9,8 @@
 </a>
 
 <br><br>
-
 **Discover Knowledge. Accelerate Research.**
-
 </div>
-
-
 
 # AstraMind AI – Autonomous Research System
 
