@@ -6,6 +6,12 @@
 <a href="https://astramindaifullproject-4yxzs2ofddwsw4hgzqlape.streamlit.app/">
 <img src="https://img.shields.io/badge/🚀_LIVE_DEMO-6A11CB?style=for-the-badge&logo=streamlit&logoColor=white" alt="Live Demo"/>
 </a>
+
+
+<a href="https://astramindaifullproject-4yxzs2ofddwsw4hgzqlape.streamlit.app/">
+<img src="https://img.shields.io/badge/🚀_LIVE_DEMO-0575E6?style=for-the-badge&logo=streamlit&logoColor=white" alt="Live Demo"/>
+</a>
+
 <br><br>
 **Discover Knowledge. Accelerate Research.**
 </div>
