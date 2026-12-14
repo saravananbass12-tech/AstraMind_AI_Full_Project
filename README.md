@@ -1,13 +1,14 @@
 <div align="center">
 
-### 🚀 AstraMind AI – Live Demo
+## 🧠 AstraMind AI
+
+**Explore the Future of Autonomous Research**
 
 <a href="https://astramindaifullproject-4yxzs2ofddwsw4hgzqlape.streamlit.app/">
-  <img src="https://static.streamlit.io/badges/streamlit_badge_black_white.svg" alt="Open AstraMind AI">
+  <img src="https://img.shields.io/badge/🚀_LAUNCH_PROJECT-00C853?style=for-the-badge&logo=streamlit&logoColor=white" alt="Launch AstraMind AI">
 </a>
 
 </div>
-
 
 
 
