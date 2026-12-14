@@ -1,19 +1,5 @@
 <div align="center">
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=rect&color=0:6A11CB,50:2575FC,100:00C9FF&height=220&section=header&text=AstraMind%20AI&fontSize=65&fontColor=ffffff&fontAlignY=42&desc=Autonomous%20Research%20Intelligence%20System&descSize=18&descAlignY=65&animation=fadeIn" />
-
-<br>
-
-<a href="https://astramindaifullproject-4yxzs2ofddwsw4hgzqlape.streamlit.app/">
-<img src="https://img.shields.io/badge/🚀_EXPLORE_PROJECT-6A11CB?style=for-the-badge&logoColor=white" />
-</a>
-
-</div>
-
-
-
-<div align="center">
-
 <img width="100%" src="https://capsule-render.vercel.app/api?type=rect&color=0:6A11CB,50:2575FC,100:00C9FF&height=220&section=header&text=AstraMind%20AI&fontSize=65&fontColor=ffffff&fontAlignY=40&desc=Autonomous%20Research%20Intelligence%20System&descSize=18&descAlignY=62&animation=fadeIn" />
 
 <br><br>
