@@ -11,9 +11,8 @@ from google.genai import types
 from pyvis.network import Network
 import streamlit.components.v1 as components
 
-# Matplotlib for Bar Chart
+# Matplotlib for Charts
 import matplotlib.pyplot as plt
-import numpy as np
 
 # =========================================================
 # 1. AI-Powered Knowledge Graph Builder
@@ -34,7 +33,7 @@ def build_graph(documents, gemini_client=None):
 
     prompt = f"""
     Analyze the text and extract a clean Knowledge Graph with a cycle/flow.
-    Select ONLY the top 10 most important entities and connect them in a meaningful sequence or cycle (like a lifecycle).
+    Select ONLY the top 10 most important entities and connect them in a meaningful sequence or cycle.
     Do NOT connect every entity to every other entity. Maximum 15 edges.
     
     Return ONLY a valid JSON object with two lists: "nodes" and "edges".
@@ -71,7 +70,7 @@ def build_graph(documents, gemini_client=None):
     return graph
 
 # =========================================================
-# 2. Fallback Method (Circular Flow)
+# 2. Fallback Method
 # =========================================================
 
 def _basic_fallback_build(documents, graph):
@@ -88,7 +87,6 @@ def _basic_fallback_build(documents, graph):
     for term in top_terms:
         graph.add_node(term.upper(), type="Word", frequency=all_counts[term])
     
-    # வட்ட வடிவில் (Cycle) இணைப்புகளை உருவாக்கு
     for i in range(len(top_terms)):
         first = top_terms[i].upper()
         second = top_terms[(i + 1) % len(top_terms)].upper()
@@ -122,7 +120,7 @@ def get_top_relationships(graph, limit=10):
     return [{"From": first, "To": second, "Relation": data.get("relation", ""), "Weight": data.get("weight", 0)} for first, second, data in relationships[:limit]]
 
 # =========================================================
-# 4. Interactive Visualization (Circular Flow - Clean)
+# 4. Interactive Circular Graph (PyVis)
 # =========================================================
 
 def show_graph(graph):
@@ -134,43 +132,24 @@ def show_graph(graph):
     
     net.set_options("""
     var options = {
-      "physics": {
-        "enabled": false
-      },
+      "physics": { "enabled": false },
       "edges": {
-        "arrows": {
-          "to": {
-            "enabled": true,
-            "scaleFactor": 1.5
-          }
-        },
-        "smooth": {
-          "enabled": false
-        },
+        "arrows": { "to": { "enabled": true, "scaleFactor": 1.5 } },
+        "smooth": { "enabled": false },
         "color": "#3b82f6",
         "width": 2
       },
       "nodes": {
         "shape": "box",
-        "font": {
-          "size": 16,
-          "color": "#ffffff",
-          "face": "Inter",
-          "bold": true
-        },
+        "font": { "size": 16, "color": "#ffffff", "face": "Inter", "bold": true },
         "borderWidth": 2,
         "color": {
           "background": "#111424",
           "border": "#60a5fa",
-          "highlight": {
-            "background": "#1d4ed8",
-            "border": "#ffffff"
-          }
+          "highlight": { "background": "#1d4ed8", "border": "#ffffff" }
         },
         "margin": 15,
-        "widthConstraint": {
-          "maximum": 150
-        }
+        "widthConstraint": { "maximum": 150 }
       }
     }
     """)
@@ -194,12 +173,7 @@ def show_graph(graph):
         )
 
     for source, target, data in graph.edges(data=True):
-        net.add_edge(
-            source, target,
-            arrows="to",
-            color="#3b82f6",
-            width=2
-        )
+        net.add_edge(source, target, arrows="to", color="#3b82f6", width=2)
 
     try:
         path = "/tmp"
@@ -210,11 +184,11 @@ def show_graph(graph):
         st.error(f"Error rendering graph: {e}")
 
 # =========================================================
-# 5. Power BI Style Bar Chart
+# 5. Multi-Chart Visualization (Power BI Style)
 # =========================================================
 
-def show_bar_chart(graph):
-    """முக்கிய கான்செப்ட்களை வண்ணமயமான பார் சார்ட் ஆகக் காட்டும்."""
+def show_chart(graph, chart_type="Bar Chart"):
+    """பயனர் தேர்ந்தெடுத்த வகையின் அடிப்படையில் விளக்கப்படம் வரையும்."""
     if graph.number_of_nodes() == 0:
         return
 
@@ -224,36 +198,62 @@ def show_bar_chart(graph):
 
     names = [c["Concept"].upper() for c in concepts]
     values = [c["Frequency"] for c in concepts]
-    
-    # வண்ணங்கள் (படத்தில் உள்ளது போல)
     colors = ["#4f6ef7", "#22c55e", "#e11d48", "#a855f7", "#f59e0b", "#14b8a6", "#9ca3af"]
 
     fig, ax = plt.subplots(figsize=(10, 5), facecolor="#111424")
     ax.set_facecolor("#111424")
 
-    bars = ax.bar(names, values, color=colors[:len(names)], edgecolor="#ffffff", linewidth=0.5)
+    if chart_type == "Bar Chart":
+        bars = ax.bar(names, values, color=colors[:len(names)], edgecolor="#ffffff", linewidth=0.5)
+        for bar, value in zip(bars, values):
+            ax.text(bar.get_x() + bar.get_width()/2, bar.get_height() + max(values)*0.02, str(value),
+                    ha="center", va="bottom", color="#fff", fontsize=10, fontweight="bold")
 
-    for bar, value in zip(bars, values):
-        ax.text(
-            bar.get_x() + bar.get_width() / 2,
-            bar.get_height() + max(values) * 0.02,
-            str(value),
-            ha="center",
-            va="bottom",
-            color="#ffffff",
-            fontsize=10,
-            fontweight="bold"
-        )
+    elif chart_type == "Line Chart":
+        ax.plot(names, values, marker="o", color="#60a5fa", linewidth=3, markersize=8)
+        ax.fill_between(names, values, color="#60a5fa", alpha=0.15)
+        for i, v in enumerate(values):
+            ax.text(i, v + max(values)*0.02, str(v), ha="center", color="#fff", fontweight="bold")
 
-    ax.set_title("Top Concepts in Knowledge Graph", color="#ffffff", fontsize=16, fontweight="bold")
+    elif chart_type == "Area Chart":
+        ax.fill_between(names, values, color="#a855f7", alpha=0.5)
+        ax.plot(names, values, color="#ffffff", linewidth=2)
+
+    elif chart_type == "Donut Chart":
+        wedges, texts, autotexts = ax.pie(values, labels=names, colors=colors[:len(names)],
+                                           autopct='%1.0f%%', startangle=90,
+                                           wedgeprops=dict(width=0.4, edgecolor='#111424'))
+        for t in autotexts:
+            t.set_color('#fff')
+        ax.axis('equal')
+
+    elif chart_type == "Pie Chart":
+        wedges, texts, autotexts = ax.pie(values, labels=names, colors=colors[:len(names)],
+                                           autopct='%1.0f%%', startangle=90,
+                                           wedgeprops=dict(edgecolor='#111424'))
+        for t in autotexts:
+            t.set_color('#fff')
+        ax.axis('equal')
+
+    elif chart_type == "Stacked Bar Chart":
+        bottom = [v * 0.5 for v in values]
+        ax.bar(names, bottom, color="#60a5fa", label="Primary")
+        ax.bar(names, bottom, bottom=bottom, color="#a855f7", label="Secondary")
+        ax.legend(facecolor="#111424", edgecolor="#334155", labelcolor="#fff")
+
+    elif chart_type == "Column Chart":
+        bars = ax.bar(names, values, color=colors[:len(names)], edgecolor="#ffffff", linewidth=0.5)
+        for bar, value in zip(bars, values):
+            ax.text(bar.get_x() + bar.get_width()/2, bar.get_height() + max(values)*0.02, str(value),
+                    ha="center", va="bottom", color="#fff", fontsize=10, fontweight="bold")
+
+    ax.set_title(f"Top Concepts - {chart_type}", color="#ffffff", fontsize=16, fontweight="bold")
     ax.tick_params(axis="x", labelrotation=45, colors="#cbd5e1")
     ax.tick_params(axis="y", colors="#cbd5e1")
-    
     ax.spines['top'].set_visible(False)
     ax.spines['right'].set_visible(False)
     ax.spines['left'].set_color('#475569')
     ax.spines['bottom'].set_color('#475569')
-    ax.grid(axis='y', color='#1e293b', linestyle='--', alpha=0.5)
 
     st.pyplot(fig, use_container_width=True)
     plt.close(fig)
