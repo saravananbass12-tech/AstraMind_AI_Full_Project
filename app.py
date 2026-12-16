@@ -10,7 +10,6 @@ from gtts import gTTS
 # 🎤 Voice Input (Speech to Text)
 from audio_recorder_streamlit import audio_recorder
 from google.genai import types
-from pydub import AudioSegment
 
 from backend.config import (
     BASE_DIR,
@@ -136,40 +135,39 @@ def play_text_to_speech(text):
         pass 
 
 # =========================================================
-# 🎤 VOICE TO TEXT (Gemini 3.5 Flash Lite - Fixed)
+# 🎤 VOICE TO TEXT (English - Gemini 3.5 Flash Lite)
 # =========================================================
 
 def transcribe_audio(audio_bytes):
-    """பேசியதை உரையாக மாற்றும் ஃபங்ஷன்"""
+    """Transcribe spoken audio to English text."""
     try:
-        # 1. ஆடியோ காலியாக இருக்கிறதா என்று சரிபார்
+        # Check if audio is empty
         if not audio_bytes or len(audio_bytes) < 100:
-            st.warning("ஆடியோ பதிவு செய்யப்படவில்லை. மீண்டும் முயற்சிக்கவும்.")
+            st.warning("No audio recorded. Please try again.")
             return None
 
         client = get_gemini_client()
         if not client:
+            st.error("AI Service is not connected.")
             return None
 
-        # 2. ஆடியோவை WAV ஆக மாற்று (pydub பயன்படுத்தி)
-        try:
-            audio = AudioSegment.from_file(io.BytesIO(audio_bytes))
-            wav_buffer = io.BytesIO()
-            audio.export(wav_buffer, format="wav")
-            wav_bytes = wav_buffer.getvalue()
-        except Exception:
-            # ஏற்கனவே WAV ஆக இருந்தால், அப்படியே பயன்படுத்தவும்
-            wav_bytes = audio_bytes
-
-        # 3. Gemini-க்கு அனுப்பு
+        # Send audio directly to Gemini (no pydub needed)
         response = client.models.generate_content(
-            model="gemini-3.5-flash-lite",  # ✅ புதிய மாடல்
+            model="gemini-3.5-flash-lite",
             contents=[
-                "Transcribe this audio to text accurately. Only return the transcription, no extra words.",
-                types.Part.from_bytes(data=wav_bytes, mime_type="audio/wav")
+                "Transcribe this audio to English text accurately. Only return the transcription, no extra words.",
+                types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav")
             ]
         )
-        return response.text.strip()
+        
+        transcription = response.text.strip()
+        
+        if not transcription:
+            st.warning("Could not detect any speech. Please speak clearly.")
+            return None
+            
+        return transcription
+        
     except Exception as e:
         st.error(f"Voice transcription error: {e}")
         return None
@@ -277,7 +275,7 @@ if page == "Dashboard":
             st.rerun()
 
 # =========================================================
-# 2. AI CHAT
+# 2. AI CHAT (English Voice Input)
 # =========================================================
 
 elif page == "AI Chat":
@@ -321,24 +319,32 @@ elif page == "AI Chat":
                 st.session_state.pending_prompt = "Summarize the uploaded document."
                 st.rerun()
 
+    # Chat History
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
             if message["role"] == "assistant":
                 play_text_to_speech(message["content"])
 
-    # 🎤 Voice Input
+    # ==========================================
+    # 🎤 Voice Input (English)
+    # ==========================================
     st.markdown("### 🎤 Voice Input")
-    audio_bytes = audio_recorder(text="Click to speak", icon_size="2x", key="recorder")
+    audio_bytes = audio_recorder(
+        text="Click to speak",
+        icon_size="2x",
+        key="recorder"
+    )
     
     if audio_bytes:
         with st.spinner("Transcribing your voice..."):
             voice_text = transcribe_audio(audio_bytes)
             if voice_text:
-                st.success(f"நீங்கள் பேசியது: {voice_text}")
+                st.success(f"You said: {voice_text}")
                 st.session_state.pending_prompt = voice_text
                 st.rerun()
 
+    # Chat Input (Type)
     prompt = st.chat_input("Ask AstraMind...")
 
     if "pending_prompt" in st.session_state and st.session_state.pending_prompt:
