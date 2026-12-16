@@ -26,7 +26,7 @@ from backend.knowledge_graph import (
     graph_statistics, 
     get_top_concepts, 
     get_top_relationships,
-    show_bar_chart  # ✅ Bar Chart சேர்க்கப்பட்டது
+    show_chart  # ✅ Multi-Chart Function
 )
 from backend.chat_history import save_chat, list_chats, load_chat
 
@@ -357,7 +357,7 @@ elif page == "AI Chat":
         st.rerun()
 
 # =========================================================
-# 3. DOCUMENTS (Upload & Auto Graph + Bar Chart)
+# 3. DOCUMENTS (Upload & Auto Graph + Multi-Chart)
 # =========================================================
 elif page == "Documents":
     st.markdown("## 📄 Document Intelligence")
@@ -402,7 +402,14 @@ elif page == "Documents":
                                     show_graph(graph)
                                     
                                     st.markdown("### 📊 Data Analysis")
-                                    show_bar_chart(graph)  # ✅ Bar Chart
+                                    
+                                    # Chart Type Dropdown
+                                    chart_type = st.selectbox(
+                                        "Select Chart Type",
+                                        ["Bar Chart", "Line Chart", "Area Chart", "Donut Chart", "Pie Chart", "Stacked Bar Chart", "Column Chart"],
+                                        key=f"chart_{file.name}"
+                                    )
+                                    show_chart(graph, chart_type)
                                     
                                     tab1, tab2 = st.tabs(["⭐ Top Concepts", "🔗 Top Relationships"])
                                     
@@ -443,7 +450,7 @@ elif page == "Research Discovery":
                 st.markdown(extract_ai_text(result))
 
 # =========================================================
-# 5. KNOWLEDGE GRAPH (Direct Upload + Bar Chart)
+# 5. KNOWLEDGE GRAPH (Direct Upload + Multi-Chart)
 # =========================================================
 elif page == "Knowledge Graph":
     st.markdown("## 🕸️ Knowledge Graph")
@@ -487,7 +494,14 @@ elif page == "Knowledge Graph":
 
                     st.divider()
                     st.markdown("### 📊 Data Analysis")
-                    show_bar_chart(graph)  # ✅ Bar Chart
+                    
+                    # Chart Type Dropdown
+                    chart_type = st.selectbox(
+                        "Select Chart Type",
+                        ["Bar Chart", "Line Chart", "Area Chart", "Donut Chart", "Pie Chart", "Stacked Bar Chart", "Column Chart"],
+                        key="kg_chart"
+                    )
+                    show_chart(graph, chart_type)
                     
                     tab1, tab2 = st.tabs(["⭐ Top Concepts", "🔗 Top Relationships"])
                     
@@ -521,7 +535,15 @@ elif page == "Knowledge Graph":
                 col2.metric("Relationships", stats["relationships"])
                 col3.metric("Density", stats["density"])
                 show_graph(graph)
-                show_bar_chart(graph)
+                
+                st.divider()
+                st.markdown("### 📊 Data Analysis")
+                chart_type = st.selectbox(
+                    "Select Chart Type",
+                    ["Bar Chart", "Line Chart", "Area Chart", "Donut Chart", "Pie Chart", "Stacked Bar Chart", "Column Chart"],
+                    key="kg_chart_default"
+                )
+                show_chart(graph, chart_type)
         else:
             st.info("Please upload a file above to generate a Knowledge Graph.")
 
