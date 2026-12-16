@@ -12,6 +12,8 @@ requests>=2.31.0
 matplotlib
 docx2txt
 pyvis
+audio-recorder-streamlit
+pyvis
 python-docx
 Pillow
 gTTS
