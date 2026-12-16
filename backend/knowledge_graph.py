@@ -13,6 +13,7 @@ import streamlit.components.v1 as components
 
 # Matplotlib for Charts
 import matplotlib.pyplot as plt
+import numpy as np
 
 # =========================================================
 # 1. AI-Powered Knowledge Graph Builder
@@ -184,7 +185,7 @@ def show_graph(graph):
         st.error(f"Error rendering graph: {e}")
 
 # =========================================================
-# 5. Multi-Chart Visualization (Power BI Style)
+# 5. Multi-Chart Visualization (7 Chart Types)
 # =========================================================
 
 def show_chart(graph, chart_type="Bar Chart"):
