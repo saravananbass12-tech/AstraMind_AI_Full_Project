@@ -139,7 +139,6 @@ def play_text_to_speech(text):
 # =========================================================
 
 def transcribe_audio(audio_bytes):
-    """Transcribe spoken audio to English text."""
     try:
         if not audio_bytes or len(audio_bytes) < 100:
             return None
@@ -229,14 +228,14 @@ if page == "Dashboard":
         <div class="status-card">
             <div class="status-left">
                 <div class="status-dot"></div>
-                <div>
+                <div class="status-text">
                     <h3 class="status-title">SYSTEM ONLINE</h3>
                     <p class="status-subtitle">AI Engine Connected</p>
                 </div>
             </div>
             <div class="status-right">
                 <p class="status-label">MODEL</p>
-                <p class="status-model">Gemini 3.5 Flash Lite</p>
+                <p class="status-model">Gemini 1.5 Flash</p>
             </div>
         </div>
         """, unsafe_allow_html=True)
@@ -320,9 +319,7 @@ elif page == "AI Chat":
             if message["role"] == "assistant":
                 play_text_to_speech(message["content"])
 
-    # ==========================================
-    # 🎤 Voice Input (Native Streamlit)
-    # ==========================================
+    # 🎤 Voice Input
     st.markdown("### 🎤 Voice Input")
     audio_file = st.audio_input("Click to speak", key="voice_input")
     
@@ -337,7 +334,7 @@ elif page == "AI Chat":
                     st.session_state.pending_prompt = voice_text
                     st.rerun()
 
-    # Chat Input (Type)
+    # Chat Input
     prompt = st.chat_input("Ask AstraMind...")
 
     if "pending_prompt" in st.session_state and st.session_state.pending_prompt:
