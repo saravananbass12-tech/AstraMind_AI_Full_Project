@@ -54,19 +54,19 @@ h1, h2, h3 { color: #f8fafc; font-family: 'Orbitron', sans-serif; }
 p, label, span { color: #cbd5e1; }
 
 /* =========================================================
-   🎯 System Status Card (SYSTEM ONLINE) - Responsive Fix
+   🎯 System Status Card (SYSTEM ONLINE) - Correct Format
    ========================================================= */
 .status-card {
     background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.05));
     border: 1px solid #10b981;
     border-radius: 15px;
-    padding: 20px;
+    padding: 20px 25px;
     margin-bottom: 25px;
     display: flex;
+    flex-direction: row !important;
     align-items: center;
     justify-content: space-between;
     box-shadow: 0 0 20px rgba(16, 185, 129, 0.15);
-    flex-wrap: wrap;
     gap: 15px;
 }
 
@@ -91,16 +91,19 @@ p, label, span { color: #cbd5e1; }
     font-family: 'Orbitron', sans-serif;
     font-size: 16px;
     letter-spacing: 1px;
+    white-space: nowrap;
 }
 
 .status-subtitle {
     margin: 0;
     color: #6ee7b7;
     font-size: 13px;
+    white-space: nowrap;
 }
 
 .status-right {
     text-align: right;
+    flex-shrink: 0;
 }
 
 .status-label {
@@ -230,16 +233,12 @@ p, label, span { color: #cbd5e1; }
     [data-testid="stChatInput"] { width: 95% !important; bottom: 50px !important; }
     [data-testid="stSidebar"] { min-width: 260px !important; }
     
-    /* மொபைலில் System Status கார்டு */
     .status-card {
-        flex-direction: row;
-        justify-content: space-between;
         padding: 15px;
+        gap: 10px;
     }
-    .status-model {
-        font-size: 12px;
-    }
-    .status-title {
-        font-size: 14px;
-    }
+    .status-title { font-size: 14px; }
+    .status-subtitle { font-size: 11px; }
+    .status-model { font-size: 12px; }
+    .status-label { font-size: 10px; }
 }
