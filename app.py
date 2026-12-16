@@ -7,8 +7,6 @@ import streamlit as st
 from dotenv import load_dotenv
 from gtts import gTTS
 
-# 🎤 Voice Input (Speech to Text)
-from audio_recorder_streamlit import audio_recorder
 from google.genai import types
 
 from backend.config import (
@@ -78,6 +76,8 @@ if "rag_resource" not in st.session_state:
     st.session_state.rag_resource = None
 if "gemini_client" not in st.session_state:
     st.session_state.gemini_client = None
+if "last_audio" not in st.session_state:
+    st.session_state.last_audio = None
 
 # =========================================================
 # HELPER FUNCTIONS
@@ -143,7 +143,6 @@ def transcribe_audio(audio_bytes):
     try:
         # Check if audio is empty
         if not audio_bytes or len(audio_bytes) < 100:
-            st.warning("No audio recorded. Please try again.")
             return None
 
         client = get_gemini_client()
@@ -151,7 +150,7 @@ def transcribe_audio(audio_bytes):
             st.error("AI Service is not connected.")
             return None
 
-        # Send audio directly to Gemini (no pydub needed)
+        # Send audio directly to Gemini (WAV format from st.audio_input)
         response = client.models.generate_content(
             model="gemini-3.5-flash-lite",
             contents=[
@@ -163,7 +162,6 @@ def transcribe_audio(audio_bytes):
         transcription = response.text.strip()
         
         if not transcription:
-            st.warning("Could not detect any speech. Please speak clearly.")
             return None
             
         return transcription
@@ -327,22 +325,22 @@ elif page == "AI Chat":
                 play_text_to_speech(message["content"])
 
     # ==========================================
-    # 🎤 Voice Input (English)
+    # 🎤 Voice Input (Native Streamlit - Mobile Friendly)
     # ==========================================
     st.markdown("### 🎤 Voice Input")
-    audio_bytes = audio_recorder(
-        text="Click to speak",
-        icon_size="2x",
-        key="recorder"
-    )
+    audio_file = st.audio_input("Click to speak", key="voice_input")
     
-    if audio_bytes:
-        with st.spinner("Transcribing your voice..."):
-            voice_text = transcribe_audio(audio_bytes)
-            if voice_text:
-                st.success(f"You said: {voice_text}")
-                st.session_state.pending_prompt = voice_text
-                st.rerun()
+    if audio_file is not None:
+        audio_bytes = audio_file.getvalue()
+        # Check if this is a new recording (avoid re-transcribing the same audio)
+        if audio_bytes != st.session_state.last_audio:
+            st.session_state.last_audio = audio_bytes
+            with st.spinner("Transcribing your voice..."):
+                voice_text = transcribe_audio(audio_bytes)
+                if voice_text:
+                    st.success(f"You said: {voice_text}")
+                    st.session_state.pending_prompt = voice_text
+                    st.rerun()
 
     # Chat Input (Type)
     prompt = st.chat_input("Ask AstraMind...")
