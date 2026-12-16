@@ -54,32 +54,37 @@ h1, h2, h3 { color: #f8fafc; font-family: 'Orbitron', sans-serif; }
 p, label, span { color: #cbd5e1; }
 
 /* =========================================================
-   🎯 System Status Card (SYSTEM ONLINE) - Correct Format
+   🎯 System Status Card (SYSTEM ONLINE) - Overflow Fix
    ========================================================= */
 .status-card {
     background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.05));
     border: 1px solid #10b981;
     border-radius: 15px;
-    padding: 20px 25px;
+    padding: 20px;
     margin-bottom: 25px;
     display: flex;
-    flex-direction: row !important;
+    flex-direction: row;
     align-items: center;
     justify-content: space-between;
     box-shadow: 0 0 20px rgba(16, 185, 129, 0.15);
-    gap: 15px;
+    gap: 10px;
+    overflow: hidden;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .status-left {
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
 }
 
 .status-dot {
     background: #10b981;
-    height: 15px;
-    width: 15px;
+    height: 12px;
+    width: 12px;
     border-radius: 50%;
     box-shadow: 0 0 15px #10b981;
     flex-shrink: 0;
@@ -89,7 +94,7 @@ p, label, span { color: #cbd5e1; }
     margin: 0;
     color: #10b981;
     font-family: 'Orbitron', sans-serif;
-    font-size: 16px;
+    font-size: 15px;
     letter-spacing: 1px;
     white-space: nowrap;
 }
@@ -97,28 +102,32 @@ p, label, span { color: #cbd5e1; }
 .status-subtitle {
     margin: 0;
     color: #6ee7b7;
-    font-size: 13px;
+    font-size: 12px;
     white-space: nowrap;
 }
 
 .status-right {
     text-align: right;
-    flex-shrink: 0;
+    min-width: 0;
+    flex-shrink: 1;
+    overflow: hidden;
 }
 
 .status-label {
     margin: 0;
     color: #8b92a5;
-    font-size: 11px;
+    font-size: 10px;
     text-transform: uppercase;
 }
 
 .status-model {
     margin: 0;
     color: #fff;
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 /* =========================================================
@@ -234,11 +243,11 @@ p, label, span { color: #cbd5e1; }
     [data-testid="stSidebar"] { min-width: 260px !important; }
     
     .status-card {
-        padding: 15px;
-        gap: 10px;
+        padding: 12px 15px;
+        gap: 8px;
     }
-    .status-title { font-size: 14px; }
-    .status-subtitle { font-size: 11px; }
-    .status-model { font-size: 12px; }
-    .status-label { font-size: 10px; }
+    .status-title { font-size: 13px; }
+    .status-subtitle { font-size: 10px; }
+    .status-model { font-size: 10px; }
+    .status-label { font-size: 9px; }
 }
