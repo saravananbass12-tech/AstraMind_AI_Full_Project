@@ -1,5 +1,5 @@
 /* =========================================================
-   AstraMind AI - ChatGPT Style CSS
+   AstraMind AI - ChatGPT Style Voice Input
    ========================================================= */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Orbitron:wght@400;700;900&display=swap');
@@ -7,7 +7,7 @@
 #MainMenu, footer { visibility: hidden; }
 header { background: transparent !important; }
 
-/* 🎯 மெனு ஐகான் (>>) வெள்ளை நிறம் */
+/* மெனு ஐகான் (>>) வெள்ளை நிறம் */
 [data-testid="collapsedControl"], 
 [data-testid="stSidebarCollapsedControl"],
 button[kind="header"],
@@ -27,7 +27,6 @@ button[kind="header"] svg,
     stroke: #ffffff !important;
 }
 
-/* முழு ஆப்பின் பின்னணி */
 .stApp {
     background: #050814;
     color: #e2e8f0;
@@ -42,59 +41,18 @@ button[kind="header"] svg,
     padding-right: 1rem;
 }
 
-/* சைட்பார் */
+/* Sidebar */
 [data-testid="stSidebar"] {
     background: linear-gradient(180deg, #0a0f1f 0%, #050814 100%);
     border-right: 1px solid #1e293b;
 }
 [data-testid="stSidebar"] h1 { color: #60a5fa; font-family: 'Orbitron', sans-serif; }
 
-/* எழுத்துருக்கள் */
 h1, h2, h3 { color: #f8fafc; font-family: 'Orbitron', sans-serif; }
 p, label, span { color: #cbd5e1; }
 
-/* Dataframes (Dark Theme) */
-[data-testid="stDataFrame"] { background-color: #111424 !important; border-radius: 10px; border: 1px solid #3b82f6 !important; }
-[data-testid="stDataFrame"] div[role="columnheader"] { background-color: #0a0f1f !important; color: #60a5fa !important; font-weight: bold; }
-[data-testid="stDataFrame"] div[role="gridcell"] { background-color: #111424 !important; color: #e2e8f0 !important; border-bottom: 1px solid #1e2235 !important; }
-
-/* Tabs */
-.stTabs [data-baseweb="tab-list"] { gap: 20px; background-color: transparent; border-bottom: 1px solid #1e2235 !important; }
-.stTabs [data-baseweb="tab"] { height: 50px; white-space: pre-wrap; background-color: transparent !important; color: #94a3b8 !important; }
-.stTabs [aria-selected="true"] { color: #60a5fa !important; border-bottom: 3px solid #3b82f6 !important; }
-.stTabs [data-baseweb="tab-highlight"] { background-color: transparent !important; }
-
-/* பட்டன்கள் */
-.stButton > button {
-    background: linear-gradient(90deg, #1e3a8a, #3b82f6) !important;
-    color: white !important;
-    border-radius: 15px !important;
-    border: 1px solid #60a5fa !important;
-    padding: 12px !important;
-    font-weight: 600 !important;
-    width: 100%;
-    font-size: 16px !important;
-}
-
-/* Chat Messages */
-[data-testid="stChatMessage"] {
-    background-color: transparent !important;
-    border: none !important;
-    padding: 10px 0 !important;
-    margin-bottom: 20px !important;
-}
-[data-testid="stChatMessage"] .stMarkdown {
-    background-color: #111424 !important;
-    padding: 20px !important;
-    border-radius: 15px !important;
-    border: 1px solid #1e2235 !important;
-    color: #e2e8f0 !important;
-    font-size: 15px !important;
-    line-height: 1.6 !important;
-}
-
 /* =========================================================
-   🎯 ChatGPT Style Chat Input (திரையின் கீழே நிலையாக)
+   🎯 Chat Input (Ask AstraMind...)
    ========================================================= */
 [data-testid="stChatInput"] {
     background-color: #ffffff !important;
@@ -122,7 +80,6 @@ p, label, span { color: #cbd5e1; }
     color: #888888 !important;
 }
 
-/* அனுப்பும் பட்டன் (நீல நிற வட்டம்) */
 [data-testid="stChatInput"] button {
     background-color: #0066ff !important;
     color: white !important;
@@ -130,73 +87,77 @@ p, label, span { color: #cbd5e1; }
     border: none !important;
     width: 40px !important;
     height: 40px !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
 }
 
-/* 🎤 Voice Input Button - சாட் பெட்டியின் உள்ளேயே */
-[data-testid="stChatInput"] + div {
-    position: fixed !important;
-    bottom: 65px !important;
-    right: 15% !important;
-    z-index: 10000 !important;
+/* =========================================================
+   🎤 Voice Input (ChatGPT Style)
+   ========================================================= */
+[data-testid="stAudioInput"] {
+    background-color: #111424 !important;
+    border: 1px solid #3b82f6 !important;
+    border-radius: 50px !important;
+    padding: 15px 20px !important;
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.2) !important;
 }
 
-/* Audio Recorder ஐ சாட் பெட்டியின் உள்ளேயே கொண்டு வர */
-[data-testid="stAudioRecorder"] {
-    position: fixed !important;
-    bottom: 65px !important;
-    right: calc(50% - 380px) !important;
-    z-index: 10000 !important;
-    background: transparent !important;
-}
-
-[data-testid="stAudioRecorder"] button {
-    background: #0066ff !important;
+/* வட்டமான மைக்ரோஃபோன் பட்டன் */
+[data-testid="stAudioInput"] button {
+    background: linear-gradient(135deg, #8b5cf6, #3b82f6) !important;
     color: white !important;
     border-radius: 50% !important;
-    width: 40px !important;
-    height: 40px !important;
-    padding: 0 !important;
     border: none !important;
-    box-shadow: 0 2px 10px rgba(0, 102, 255, 0.4) !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    width: 50px !important;
+    height: 50px !important;
+    box-shadow: 0 0 20px rgba(139, 92, 246, 0.5) !important;
 }
+
+/* Audio Player */
+[data-testid="stAudioInput"] audio {
+    width: 100% !important;
+    border-radius: 20px !important;
+}
+
+/* பட்டன்கள் */
+.stButton > button {
+    background: linear-gradient(90deg, #1e3a8a, #3b82f6) !important;
+    color: white !important;
+    border-radius: 15px !important;
+    border: 1px solid #60a5fa !important;
+    padding: 12px !important;
+    font-weight: 600 !important;
+    width: 100%;
+    font-size: 16px !important;
+}
+
+/* Chat Messages */
+[data-testid="stChatMessage"] .stMarkdown {
+    background-color: #111424 !important;
+    padding: 20px !important;
+    border-radius: 15px !important;
+    border: 1px solid #1e2235 !important;
+    color: #e2e8f0 !important;
+}
+
+/* Dataframes */
+[data-testid="stDataFrame"] { background-color: #111424 !important; border-radius: 10px; border: 1px solid #3b82f6 !important; }
+[data-testid="stDataFrame"] div[role="columnheader"] { background-color: #0a0f1f !important; color: #60a5fa !important; font-weight: bold; }
+[data-testid="stDataFrame"] div[role="gridcell"] { background-color: #111424 !important; color: #e2e8f0 !important; border-bottom: 1px solid #1e2235 !important; }
+
+/* Tabs */
+.stTabs [data-baseweb="tab-list"] { gap: 20px; background-color: transparent; border-bottom: 1px solid #1e2235 !important; }
+.stTabs [data-baseweb="tab"] { height: 50px; white-space: pre-wrap; background-color: transparent !important; color: #94a3b8 !important; }
+.stTabs [aria-selected="true"] { color: #60a5fa !important; border-bottom: 3px solid #3b82f6 !important; }
+.stTabs [data-baseweb="tab-highlight"] { background-color: transparent !important; }
 
 /* File Uploader */
-[data-testid="stFileUploader"] {
-    background: rgba(15, 23, 42, 0.5) !important;
-    border: 2px dashed #3b82f6 !important;
-    border-radius: 20px !important;
-    padding: 20px !important;
-}
+[data-testid="stFileUploader"] { background: rgba(15, 23, 42, 0.5) !important; border: 2px dashed #3b82f6 !important; border-radius: 20px !important; padding: 20px !important; }
 
 /* Text Input */
-.stTextInput > div > div > input {
-    background: rgba(15, 23, 42, 0.8) !important;
-    border: 1px solid #3b82f6 !important;
-    border-radius: 15px !important;
-    color: #fff !important;
-    padding: 15px !important;
-}
+.stTextInput > div > div > input { background: rgba(15, 23, 42, 0.8) !important; border: 1px solid #3b82f6 !important; border-radius: 15px !important; color: #fff !important; padding: 15px !important; }
 
-/* மொபைல் வியூ */
+/* Mobile */
 @media (max-width: 768px) {
     [data-testid="column"] { width: 100% !important; margin-bottom: 8px; }
     [data-testid="stChatInput"] { width: 95% !important; bottom: 50px !important; }
     [data-testid="stSidebar"] { min-width: 260px !important; }
-    
-    /* மொபைலில் வாய்ஸ் பட்டன் சாட் பெட்டியின் வலதுபுறம் */
-    [data-testid="stAudioRecorder"] {
-        bottom: 55px !important;
-        right: 80px !important;
-    }
-    
-    [data-testid="stAudioRecorder"] button {
-        width: 35px !important;
-        height: 35px !important;
-    }
 }
