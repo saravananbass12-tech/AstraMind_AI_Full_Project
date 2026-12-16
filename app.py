@@ -141,7 +141,6 @@ def play_text_to_speech(text):
 def transcribe_audio(audio_bytes):
     """Transcribe spoken audio to English text."""
     try:
-        # Check if audio is empty
         if not audio_bytes or len(audio_bytes) < 100:
             return None
 
@@ -150,7 +149,6 @@ def transcribe_audio(audio_bytes):
             st.error("AI Service is not connected.")
             return None
 
-        # Send audio directly to Gemini (WAV format from st.audio_input)
         response = client.models.generate_content(
             model="gemini-3.5-flash-lite",
             contents=[
@@ -160,10 +158,8 @@ def transcribe_audio(audio_bytes):
         )
         
         transcription = response.text.strip()
-        
         if not transcription:
             return None
-            
         return transcription
         
     except Exception as e:
@@ -230,17 +226,17 @@ if page == "Dashboard":
 
     if get_chat_model():
         st.markdown("""
-        <div style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.05)); border: 1px solid #10b981; border-radius: 15px; padding: 20px; margin-bottom: 25px; display: flex; align-items: center; justify-content: space-between;">
-            <div style="display: flex; align-items: center; gap: 15px;">
-                <div style="background: #10b981; height: 15px; width: 15px; border-radius: 50%; box-shadow: 0 0 15px #10b981;"></div>
+        <div class="status-card">
+            <div class="status-left">
+                <div class="status-dot"></div>
                 <div>
-                    <h3 style="margin: 0; color: #10b981; font-family: 'Orbitron'; font-size: 16px;">SYSTEM ONLINE</h3>
-                    <p style="margin: 0; color: #6ee7b7; font-size: 13px;">AI Engine Connected</p>
+                    <h3 class="status-title">SYSTEM ONLINE</h3>
+                    <p class="status-subtitle">AI Engine Connected</p>
                 </div>
             </div>
-            <div style="text-align: right;">
-                <p style="margin: 0; color: #8b92a5; font-size: 11px; text-transform: uppercase;">Model</p>
-                <p style="margin: 0; color: #fff; font-size: 14px; font-weight: 600;">Gemini 3.5 Flash Lite</p>
+            <div class="status-right">
+                <p class="status-label">MODEL</p>
+                <p class="status-model">Gemini 3.5 Flash Lite</p>
             </div>
         </div>
         """, unsafe_allow_html=True)
@@ -325,14 +321,13 @@ elif page == "AI Chat":
                 play_text_to_speech(message["content"])
 
     # ==========================================
-    # 🎤 Voice Input (Native Streamlit - Mobile Friendly)
+    # 🎤 Voice Input (Native Streamlit)
     # ==========================================
     st.markdown("### 🎤 Voice Input")
     audio_file = st.audio_input("Click to speak", key="voice_input")
     
     if audio_file is not None:
         audio_bytes = audio_file.getvalue()
-        # Check if this is a new recording (avoid re-transcribing the same audio)
         if audio_bytes != st.session_state.last_audio:
             st.session_state.last_audio = audio_bytes
             with st.spinner("Transcribing your voice..."):
