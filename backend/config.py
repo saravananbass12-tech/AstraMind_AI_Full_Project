@@ -29,9 +29,10 @@ GEMINI_API_KEY = os.getenv(
     ""
 )
 
+# ✅ 404 எரரைத் தவிர்க்க, புதிய மாடலைப் பயன்படுத்தவும்
 GEMINI_MODEL = os.getenv(
     "GEMINI_MODEL",
-    "gemini-3.5-flash-lite"
+    "gemini-2.5-flash"
 )
 
 GEMINI_EMBEDDING_MODEL = os.getenv(
