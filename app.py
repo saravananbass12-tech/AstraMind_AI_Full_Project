@@ -25,7 +25,8 @@ from backend.knowledge_graph import (
     show_graph, 
     graph_statistics, 
     get_top_concepts, 
-    get_top_relationships
+    get_top_relationships,
+    show_bar_chart  # ✅ Bar Chart சேர்க்கப்பட்டது
 )
 from backend.chat_history import save_chat, list_chats, load_chat
 
@@ -356,7 +357,7 @@ elif page == "AI Chat":
         st.rerun()
 
 # =========================================================
-# 3. DOCUMENTS (Upload & Auto Graph)
+# 3. DOCUMENTS (Upload & Auto Graph + Bar Chart)
 # =========================================================
 elif page == "Documents":
     st.markdown("## 📄 Document Intelligence")
@@ -401,6 +402,8 @@ elif page == "Documents":
                                     show_graph(graph)
                                     
                                     st.markdown("### 📊 Data Analysis")
+                                    show_bar_chart(graph)  # ✅ Bar Chart
+                                    
                                     tab1, tab2 = st.tabs(["⭐ Top Concepts", "🔗 Top Relationships"])
                                     
                                     with tab1:
@@ -440,7 +443,7 @@ elif page == "Research Discovery":
                 st.markdown(extract_ai_text(result))
 
 # =========================================================
-# 5. KNOWLEDGE GRAPH (Direct Upload)
+# 5. KNOWLEDGE GRAPH (Direct Upload + Bar Chart)
 # =========================================================
 elif page == "Knowledge Graph":
     st.markdown("## 🕸️ Knowledge Graph")
@@ -484,6 +487,7 @@ elif page == "Knowledge Graph":
 
                     st.divider()
                     st.markdown("### 📊 Data Analysis")
+                    show_bar_chart(graph)  # ✅ Bar Chart
                     
                     tab1, tab2 = st.tabs(["⭐ Top Concepts", "🔗 Top Relationships"])
                     
@@ -517,6 +521,7 @@ elif page == "Knowledge Graph":
                 col2.metric("Relationships", stats["relationships"])
                 col3.metric("Density", stats["density"])
                 show_graph(graph)
+                show_bar_chart(graph)
         else:
             st.info("Please upload a file above to generate a Knowledge Graph.")
 
