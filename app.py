@@ -10,6 +10,7 @@ from gtts import gTTS
 # 🎤 Voice Input (Speech to Text)
 from audio_recorder_streamlit import audio_recorder
 from google.genai import types
+from pydub import AudioSegment
 
 from backend.config import (
     BASE_DIR,
@@ -135,20 +136,37 @@ def play_text_to_speech(text):
         pass 
 
 # =========================================================
-# 🎤 VOICE TO TEXT (Gemini 3.5 Flash Lite)
+# 🎤 VOICE TO TEXT (Gemini 3.5 Flash Lite - Fixed)
 # =========================================================
 
 def transcribe_audio(audio_bytes):
+    """பேசியதை உரையாக மாற்றும் ஃபங்ஷன்"""
     try:
+        # 1. ஆடியோ காலியாக இருக்கிறதா என்று சரிபார்
+        if not audio_bytes or len(audio_bytes) < 100:
+            st.warning("ஆடியோ பதிவு செய்யப்படவில்லை. மீண்டும் முயற்சிக்கவும்.")
+            return None
+
         client = get_gemini_client()
         if not client:
             return None
-            
+
+        # 2. ஆடியோவை WAV ஆக மாற்று (pydub பயன்படுத்தி)
+        try:
+            audio = AudioSegment.from_file(io.BytesIO(audio_bytes))
+            wav_buffer = io.BytesIO()
+            audio.export(wav_buffer, format="wav")
+            wav_bytes = wav_buffer.getvalue()
+        except Exception:
+            # ஏற்கனவே WAV ஆக இருந்தால், அப்படியே பயன்படுத்தவும்
+            wav_bytes = audio_bytes
+
+        # 3. Gemini-க்கு அனுப்பு
         response = client.models.generate_content(
             model="gemini-3.5-flash-lite",  # ✅ புதிய மாடல்
             contents=[
                 "Transcribe this audio to text accurately. Only return the transcription, no extra words.",
-                types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav")
+                types.Part.from_bytes(data=wav_bytes, mime_type="audio/wav")
             ]
         )
         return response.text.strip()
@@ -309,6 +327,7 @@ elif page == "AI Chat":
             if message["role"] == "assistant":
                 play_text_to_speech(message["content"])
 
+    # 🎤 Voice Input
     st.markdown("### 🎤 Voice Input")
     audio_bytes = audio_recorder(text="Click to speak", icon_size="2x", key="recorder")
     
