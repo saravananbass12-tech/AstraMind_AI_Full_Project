@@ -7,7 +7,6 @@ import networkx as nx
 import streamlit as st
 from google.genai import types
 
-# PyVis for Interactive Graph
 from pyvis.network import Network
 import streamlit.components.v1 as components
 
@@ -29,13 +28,13 @@ def build_graph(documents, gemini_client=None):
     text_content = text_content[:5000]
 
     prompt = f"""
-    Analyze the text and extract a concise Knowledge Graph.
-    Select ONLY the top 15 most important entities and their direct relationships.
-    Do not connect every entity to every other entity.
+    Analyze the text and extract a clean Knowledge Graph with a cycle/flow.
+    Select ONLY the top 10 most important entities and connect them in a meaningful sequence or cycle (like a lifecycle).
+    Do NOT connect every entity to every other entity. Maximum 15 edges.
     
     Return ONLY a valid JSON object with two lists: "nodes" and "edges".
     Node format: {{"id": "EntityName", "type": "Concept/Technology/Data"}}
-    Edge format: {{"source": "Entity1", "target": "Entity2", "relation": "is_a/uses/related_to"}}
+    Edge format: {{"source": "Entity1", "target": "Entity2", "relation": "next_step/uses/part_of"}}
     
     Text:
     {text_content}
@@ -58,10 +57,8 @@ def build_graph(documents, gemini_client=None):
         for edge in data.get("edges", []):
             source, target = edge["source"], edge["target"]
             if graph.has_node(source) and graph.has_node(target):
-                if graph.has_edge(source, target):
-                    graph[source][target]["weight"] += 1
-                else:
-                    graph.add_edge(source, target, relation=edge.get("relation", "related"), weight=1)
+                if not graph.has_edge(source, target):
+                    graph.add_edge(source, target, relation=edge.get("relation", ""), weight=1)
                     
     except Exception as e:
         _basic_fallback_build(documents, graph)
@@ -69,7 +66,7 @@ def build_graph(documents, gemini_client=None):
     return graph
 
 # =========================================================
-# 2. Fallback Method (AI வேலை செய்யவில்லை என்றால்)
+# 2. Fallback Method (Circular Flow)
 # =========================================================
 
 def _basic_fallback_build(documents, graph):
@@ -81,24 +78,16 @@ def _basic_fallback_build(documents, graph):
         words = re.findall(r"[A-Za-z][A-Za-z0-9-]{3,}", text.lower())
         all_counts.update([w for w in words if w not in STOPWORDS])
 
-    top_terms = [word for word, _ in all_counts.most_common(15)]
+    top_terms = [word for word, _ in all_counts.most_common(10)]
     
     for term in top_terms:
-        graph.add_node(term, type="Word", frequency=all_counts[term])
+        graph.add_node(term.upper(), type="Word", frequency=all_counts[term])
     
-    for doc in documents:
-        text = doc.get("text", "") if isinstance(doc, dict) else str(doc)
-        words = re.findall(r"[A-Za-z][A-Za-z0-9-]{3,}", text.lower())
-        doc_terms = [w for w in words if w in top_terms]
-        for i in range(len(doc_terms) - 1):
-            first, second = doc_terms[i], doc_terms[i+1]
-            if first != second:
-                if graph.has_edge(first, second):
-                    graph[first][second]["weight"] += 1
-                else:
-                    graph.add_edge(first, second, weight=1)
-
-    graph.remove_nodes_from(list(nx.isolates(graph)))
+    # ✅ வட்ட வடிவில் (Cycle) இணைப்புகளை உருவாக்கு (ஒவ்வொன்றும் அடுத்ததுடன் மட்டும்)
+    for i in range(len(top_terms)):
+        first = top_terms[i].upper()
+        second = top_terms[(i + 1) % len(top_terms)].upper()
+        graph.add_edge(first, second, relation="", weight=1)
 
 # =========================================================
 # 3. Helper Functions
@@ -125,10 +114,10 @@ def get_top_concepts(graph, limit=10):
 
 def get_top_relationships(graph, limit=10):
     relationships = sorted(graph.edges(data=True), key=lambda item: item[2].get("weight", 0), reverse=True)
-    return [{"From": first, "To": second, "Relation": data.get("relation", "related"), "Weight": data.get("weight", 0)} for first, second, data in relationships[:limit]]
+    return [{"From": first, "To": second, "Relation": data.get("relation", ""), "Weight": data.get("weight", 0)} for first, second, data in relationships[:limit]]
 
 # =========================================================
-# 4. Interactive Visualization (Circular Layout + Arrows)
+# 4. Interactive Visualization (Circular Flow - Clean)
 # =========================================================
 
 def show_graph(graph):
@@ -136,17 +125,12 @@ def show_graph(graph):
         st.info("No concepts available.")
         return
 
-    # PyVis நெட்வொர்க்கை உருவாக்குதல் (Directed = அம்புக்குறிகளுக்கு)
+    # Directed Graph (அம்புக்குறிகளுக்கு)
     net = Network(height="650px", width="100%", bgcolor="#050814", font_color="#ffffff", directed=True)
     
-    # ✅ Circular Layout + Arrow Settings
+    # ✅ Clean Circular Layout without Physics
     net.set_options("""
     var options = {
-      "layout": {
-        "hierarchical": {
-          "enabled": false
-        }
-      },
       "physics": {
         "enabled": false
       },
@@ -154,17 +138,13 @@ def show_graph(graph):
         "arrows": {
           "to": {
             "enabled": true,
-            "scaleFactor": 1.2
+            "scaleFactor": 1.5
           }
         },
         "smooth": {
-          "type": "curvedCW",
-          "roundness": 0.2
+          "enabled": false
         },
-        "color": {
-          "color": "#60a5fa",
-          "highlight": "#ffffff"
-        },
+        "color": "#3b82f6",
         "width": 2
       },
       "nodes": {
@@ -172,60 +152,52 @@ def show_graph(graph):
         "font": {
           "size": 16,
           "color": "#ffffff",
-          "face": "Inter"
+          "face": "Inter",
+          "bold": true
         },
         "borderWidth": 2,
         "color": {
-          "background": "#1e293b",
-          "border": "#3b82f6",
+          "background": "#111424",
+          "border": "#60a5fa",
           "highlight": {
             "background": "#1d4ed8",
-            "border": "#93c5fd"
+            "border": "#ffffff"
           }
         },
-        "margin": 12,
+        "margin": 15,
         "widthConstraint": {
-          "maximum": 180
+          "maximum": 150
         }
       }
     }
     """)
 
-    # ✅ வட்ட வடிவில் முனைகளை (Nodes) வரிசைப்படுத்துதல்
+    # ✅ வட்ட வடிவில் முனைகளை வரிசைப்படுத்துதல்
     nodes = list(graph.nodes())
     num_nodes = len(nodes)
-    
-    radius = 250  # வட்டத்தின் ஆரம்
+    radius = 250
     
     for i, node in enumerate(nodes):
         angle = 2 * math.pi * i / num_nodes - math.pi / 2
         x = radius * math.cos(angle)
         y = radius * math.sin(angle)
         
-        node_data = graph.nodes[node]
-        node_type = node_data.get("type", "Concept")
-        
-        color_map = {"Concept": "#3b82f6", "Technology": "#8b5cf6", "Data": "#10b981", "Word": "#64748b"}
-        bg_color = color_map.get(node_type, "#1e293b")
-        
         net.add_node(
             node,
             label=node.upper(),
             x=x, y=y,
             physics=False,
-            color={"background": bg_color, "border": "#60a5fa"},
-            font={"size": 14, "color": "#ffffff"}
+            shape="box",
+            font={"size": 14, "color": "#ffffff", "bold": True}
         )
 
-    # ✅ அம்புக்குறிகளுடன் இணைப்புகளைச் சேர்க்க (Edges)
+    # ✅ இணைப்புகளைச் சேர்க்க (லேபிள் இல்லாமல் - குழப்பம் தவிர்க்க)
     for source, target, data in graph.edges(data=True):
-        relation = data.get("relation", "related_to")
         net.add_edge(
             source, target,
-            label=relation.replace("_", " ").title(),
-            title=relation,
             arrows="to",
-            color="#60a5fa"
+            color="#3b82f6",
+            width=2
         )
 
     # HTML-ஐ Streamlit-ல் காட்டுதல்
