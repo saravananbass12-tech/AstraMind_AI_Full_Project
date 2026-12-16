@@ -7,8 +7,13 @@ import networkx as nx
 import streamlit as st
 from google.genai import types
 
+# PyVis for Interactive Graph
 from pyvis.network import Network
 import streamlit.components.v1 as components
+
+# Matplotlib for Bar Chart
+import matplotlib.pyplot as plt
+import numpy as np
 
 # =========================================================
 # 1. AI-Powered Knowledge Graph Builder
@@ -83,7 +88,7 @@ def _basic_fallback_build(documents, graph):
     for term in top_terms:
         graph.add_node(term.upper(), type="Word", frequency=all_counts[term])
     
-    # ✅ வட்ட வடிவில் (Cycle) இணைப்புகளை உருவாக்கு (ஒவ்வொன்றும் அடுத்ததுடன் மட்டும்)
+    # வட்ட வடிவில் (Cycle) இணைப்புகளை உருவாக்கு
     for i in range(len(top_terms)):
         first = top_terms[i].upper()
         second = top_terms[(i + 1) % len(top_terms)].upper()
@@ -125,10 +130,8 @@ def show_graph(graph):
         st.info("No concepts available.")
         return
 
-    # Directed Graph (அம்புக்குறிகளுக்கு)
     net = Network(height="650px", width="100%", bgcolor="#050814", font_color="#ffffff", directed=True)
     
-    # ✅ Clean Circular Layout without Physics
     net.set_options("""
     var options = {
       "physics": {
@@ -172,7 +175,6 @@ def show_graph(graph):
     }
     """)
 
-    # ✅ வட்ட வடிவில் முனைகளை வரிசைப்படுத்துதல்
     nodes = list(graph.nodes())
     num_nodes = len(nodes)
     radius = 250
@@ -191,7 +193,6 @@ def show_graph(graph):
             font={"size": 14, "color": "#ffffff", "bold": True}
         )
 
-    # ✅ இணைப்புகளைச் சேர்க்க (லேபிள் இல்லாமல் - குழப்பம் தவிர்க்க)
     for source, target, data in graph.edges(data=True):
         net.add_edge(
             source, target,
@@ -200,7 +201,6 @@ def show_graph(graph):
             width=2
         )
 
-    # HTML-ஐ Streamlit-ல் காட்டுதல்
     try:
         path = "/tmp"
         net.save_graph(f"{path}/graph.html")
@@ -208,3 +208,52 @@ def show_graph(graph):
         components.html(HtmlFile.read(), height=650, scrolling=True)
     except Exception as e:
         st.error(f"Error rendering graph: {e}")
+
+# =========================================================
+# 5. Power BI Style Bar Chart
+# =========================================================
+
+def show_bar_chart(graph):
+    """முக்கிய கான்செப்ட்களை வண்ணமயமான பார் சார்ட் ஆகக் காட்டும்."""
+    if graph.number_of_nodes() == 0:
+        return
+
+    concepts = get_top_concepts(graph, limit=7)
+    if not concepts:
+        return
+
+    names = [c["Concept"].upper() for c in concepts]
+    values = [c["Frequency"] for c in concepts]
+    
+    # வண்ணங்கள் (படத்தில் உள்ளது போல)
+    colors = ["#4f6ef7", "#22c55e", "#e11d48", "#a855f7", "#f59e0b", "#14b8a6", "#9ca3af"]
+
+    fig, ax = plt.subplots(figsize=(10, 5), facecolor="#111424")
+    ax.set_facecolor("#111424")
+
+    bars = ax.bar(names, values, color=colors[:len(names)], edgecolor="#ffffff", linewidth=0.5)
+
+    for bar, value in zip(bars, values):
+        ax.text(
+            bar.get_x() + bar.get_width() / 2,
+            bar.get_height() + max(values) * 0.02,
+            str(value),
+            ha="center",
+            va="bottom",
+            color="#ffffff",
+            fontsize=10,
+            fontweight="bold"
+        )
+
+    ax.set_title("Top Concepts in Knowledge Graph", color="#ffffff", fontsize=16, fontweight="bold")
+    ax.tick_params(axis="x", labelrotation=45, colors="#cbd5e1")
+    ax.tick_params(axis="y", colors="#cbd5e1")
+    
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
+    ax.spines['left'].set_color('#475569')
+    ax.spines['bottom'].set_color('#475569')
+    ax.grid(axis='y', color='#1e293b', linestyle='--', alpha=0.5)
+
+    st.pyplot(fig, use_container_width=True)
+    plt.close(fig)
