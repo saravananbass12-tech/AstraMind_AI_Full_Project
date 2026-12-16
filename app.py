@@ -7,6 +7,10 @@ import streamlit as st
 from dotenv import load_dotenv
 from gtts import gTTS
 
+# 🎤 Voice Input (Speech to Text)
+from audio_recorder_streamlit import audio_recorder
+from google.genai import types
+
 from backend.config import (
     BASE_DIR,
     GEMINI_API_KEY,
@@ -37,7 +41,7 @@ st.set_page_config(
     page_title="AstraMind AI",
     page_icon="🧠",
     layout="wide",
-    initial_sidebar_state="expanded", # >> ஐகான் தெரிய இது அவசியம்
+    initial_sidebar_state="expanded",
 )
 
 # =========================================================
@@ -129,6 +133,29 @@ def play_text_to_speech(text):
         st.audio(audio_fp, format="audio/mp3")
     except Exception as e:
         pass 
+
+# =========================================================
+# 🎤 VOICE TO TEXT (Gemini Vision/Transcription)
+# =========================================================
+
+def transcribe_audio(audio_bytes):
+    """பேசியதை உரையாக மாற்றும் ஃபங்ஷன்"""
+    try:
+        client = get_gemini_client()
+        if not client:
+            return None
+            
+        response = client.models.generate_content(
+            model="models/gemini-1.5-flash",
+            contents=[
+                "Transcribe this audio to text accurately. Only return the transcription, no extra words.",
+                types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav")
+            ]
+        )
+        return response.text.strip()
+    except Exception as e:
+        st.error(f"Voice transcription error: {e}")
+        return None
 
 # =========================================================
 # SIDEBAR NAVIGATION
@@ -233,7 +260,7 @@ if page == "Dashboard":
             st.rerun()
 
 # =========================================================
-# 2. AI CHAT
+# 2. AI CHAT (Voice Input & Output)
 # =========================================================
 
 elif page == "AI Chat":
@@ -277,12 +304,28 @@ elif page == "AI Chat":
                 st.session_state.pending_prompt = "Summarize the uploaded document."
                 st.rerun()
 
+    # Chat History
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
             if message["role"] == "assistant":
                 play_text_to_speech(message["content"])
 
+    # ==========================================
+    # 🎤 Voice Input (பேசி கேட்பது)
+    # ==========================================
+    st.markdown("### 🎤 Voice Input")
+    audio_bytes = audio_recorder(text="Click to speak", icon_size="2x", key="recorder")
+    
+    if audio_bytes:
+        with st.spinner("Transcribing your voice..."):
+            voice_text = transcribe_audio(audio_bytes)
+            if voice_text:
+                st.success(f"நீங்கள் பேசியது: {voice_text}")
+                st.session_state.pending_prompt = voice_text
+                st.rerun()
+
+    # Chat Input (தட்டச்சு செய்வது)
     prompt = st.chat_input("Ask AstraMind...")
 
     if "pending_prompt" in st.session_state and st.session_state.pending_prompt:
@@ -333,7 +376,7 @@ elif page == "Documents":
                             st.session_state.indexed_files.append(file.name)
                             st.success(f"Indexed {file.name} successfully!")
                             
-                            # ✅ Auto Graph Generation & Power BI Analysis
+                            # ✅ Auto Graph Generation
                             st.markdown("---")
                             st.markdown(f"### 🕸️ Knowledge Graph for **{file.name}**")
                             
@@ -341,17 +384,14 @@ elif page == "Documents":
                                 graph = build_graph([{"text": text}], gemini_client=get_gemini_client())
                                 
                                 if graph.number_of_nodes() > 0:
-                                    # Power BI Style Stats Cards
                                     stats = graph_statistics(graph)
                                     c1, c2, c3 = st.columns(3)
                                     c1.metric("Concepts", stats["concepts"])
                                     c2.metric("Relationships", stats["relationships"])
                                     c3.metric("Density", stats["density"])
 
-                                    # Graph Draw
                                     show_graph(graph)
                                     
-                                    # Power BI Style Data Analysis Tables
                                     st.markdown("### 📊 Data Analysis")
                                     tab1, tab2 = st.tabs(["⭐ Top Concepts", "🔗 Top Relationships"])
                                     
@@ -412,17 +452,14 @@ elif page == "Knowledge Graph":
             st.stop()
             
         with st.spinner(f"Analyzing {uploaded_file.name} and building graph..."):
-            # உரையைப் பிரித்தெடு
             text = extract_text(uploaded_file.name, uploaded_file.getvalue(), client)
             
             if not text.strip():
                 st.warning("No readable text found in this file.")
             else:
-                # கிராப் உருவாக்கு
                 graph = build_graph([{"text": text}], gemini_client=client)
                 
                 if graph.number_of_nodes() > 0:
-                    # Power BI Style Stats
                     stats = graph_statistics(graph)
                     col1, col2, col3 = st.columns(3)
                     col1.metric("Concepts", stats["concepts"])
@@ -460,7 +497,6 @@ elif page == "Knowledge Graph":
                     st.warning("Could not extract concepts from this file.")
                     
     else:
-        # ஃபைல் அப்லோட் செய்யவில்லை என்றால், முந்தைய ஆவணங்களைக் காட்டு
         rag = get_rag()
         if rag and hasattr(rag, "documents") and rag.documents:
             st.info("Showing graph for previously indexed documents.")
