@@ -54,20 +54,20 @@ h1, h2, h3 { color: #f8fafc; font-family: 'Orbitron', sans-serif; }
 p, label, span { color: #cbd5e1; }
 
 /* =========================================================
-   🎯 System Status Card (SYSTEM ONLINE) - Overflow Fix
+   🎯 System Status Card (SYSTEM ONLINE) - Image Format
    ========================================================= */
 .status-card {
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.05));
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(5, 150, 105, 0.03));
     border: 1px solid #10b981;
-    border-radius: 15px;
-    padding: 20px;
+    border-radius: 18px;
+    padding: 22px 25px;
     margin-bottom: 25px;
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
     box-shadow: 0 0 20px rgba(16, 185, 129, 0.15);
-    gap: 10px;
+    gap: 15px;
     overflow: hidden;
     width: 100%;
     box-sizing: border-box;
@@ -76,58 +76,57 @@ p, label, span { color: #cbd5e1; }
 .status-left {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 18px;
     min-width: 0;
     flex: 1;
 }
 
 .status-dot {
     background: #10b981;
-    height: 12px;
-    width: 12px;
+    height: 20px;
+    width: 20px;
     border-radius: 50%;
-    box-shadow: 0 0 15px #10b981;
+    box-shadow: 0 0 20px #10b981, 0 0 40px rgba(16, 185, 129, 0.5);
     flex-shrink: 0;
 }
 
 .status-title {
     margin: 0;
-    color: #10b981;
+    color: #ffffff;
     font-family: 'Orbitron', sans-serif;
-    font-size: 15px;
+    font-size: 22px;
+    font-weight: 700;
     letter-spacing: 1px;
     white-space: nowrap;
 }
 
 .status-subtitle {
-    margin: 0;
+    margin: 4px 0 0 0;
     color: #6ee7b7;
-    font-size: 12px;
+    font-size: 15px;
     white-space: nowrap;
 }
 
 .status-right {
     text-align: right;
     min-width: 0;
-    flex-shrink: 1;
-    overflow: hidden;
+    flex-shrink: 0;
 }
 
 .status-label {
     margin: 0;
     color: #8b92a5;
-    font-size: 10px;
+    font-size: 12px;
     text-transform: uppercase;
+    letter-spacing: 1px;
 }
 
 .status-model {
-    margin: 0;
-    color: #fff;
-    font-size: 12px;
-    font-weight: 600;
+    margin: 4px 0 0 0;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 
 /* =========================================================
@@ -172,13 +171,12 @@ p, label, span { color: #cbd5e1; }
     line-height: 1.6 !important;
 }
 
-/* 🎯 Native Chat Input (திரையின் கீழே நிலையாக) */
+/* 🎯 Native Chat Input */
 [data-testid="stChatInput"] {
     background-color: #ffffff !important;
     border: 1px solid #5c3cff !important;
     border-radius: 30px !important;
     box-shadow: 0 4px 15px rgba(92, 60, 255, 0.2) !important;
-    
     position: fixed !important;
     bottom: 60px !important; 
     left: 50% !important;
@@ -192,9 +190,7 @@ p, label, span { color: #cbd5e1; }
     background-color: #ffffff !important;
     font-size: 16px !important;
 }
-[data-testid="stChatInput"] textarea::placeholder {
-    color: #888888 !important;
-}
+[data-testid="stChatInput"] textarea::placeholder { color: #888888 !important; }
 [data-testid="stChatInput"] button {
     background-color: #0066ff !important;
     color: white !important;
@@ -202,7 +198,7 @@ p, label, span { color: #cbd5e1; }
     border: none !important;
 }
 
-/* 🎤 Audio Input (Streamlit Native) - Dark Theme */
+/* 🎤 Audio Input */
 [data-testid="stAudioInput"] { background-color: transparent !important; }
 [data-testid="stAudioInput"] > div {
     background-color: #111424 !important;
@@ -243,11 +239,15 @@ p, label, span { color: #cbd5e1; }
     [data-testid="stSidebar"] { min-width: 260px !important; }
     
     .status-card {
-        padding: 12px 15px;
-        gap: 8px;
+        padding: 15px 18px;
+        gap: 10px;
     }
-    .status-title { font-size: 13px; }
-    .status-subtitle { font-size: 10px; }
-    .status-model { font-size: 10px; }
-    .status-label { font-size: 9px; }
+    .status-dot {
+        height: 16px;
+        width: 16px;
+    }
+    .status-title { font-size: 16px; }
+    .status-subtitle { font-size: 12px; }
+    .status-model { font-size: 13px; }
+    .status-label { font-size: 10px; }
 }
