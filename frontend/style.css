@@ -55,7 +55,7 @@ h1, h2, h3 { color: #f8fafc; font-family: 'Orbitron', sans-serif; }
 p, label, span { color: #cbd5e1; }
 
 /* =========================================================
-   🎯 System Status Card (SYSTEM ONLINE) - Image Format
+   🎯 System Status Card (SYSTEM ONLINE) - Mobile & Desktop Fix
    ========================================================= */
 .status-card {
     background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(5, 150, 105, 0.03));
@@ -77,8 +77,8 @@ p, label, span { color: #cbd5e1; }
     display: flex;
     align-items: center;
     gap: 20px;
-    flex: 1;
-    min-width: 0;
+    flex: 1 1 auto;
+    min-width: 150px;
 }
 
 .status-dot {
@@ -284,24 +284,41 @@ p, label, span { color: #cbd5e1; }
         min-width: 260px !important; 
     }
     
+    /* System Status Card Mobile Fix */
     .status-card {
-        padding: 18px 20px;
-        gap: 12px;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        padding: 15px 18px;
+        gap: 10px;
+        overflow-x: auto;
+    }
+    .status-left {
+        gap: 10px;
+        min-width: 0;
+        flex: 1 1 auto;
     }
     .status-dot {
-        height: 18px;
-        width: 18px;
+        height: 14px;
+        width: 14px;
+    }
+    .status-text {
+        gap: 4px;
     }
     .status-title {
-        font-size: 16px;
+        font-size: 13px;
+        letter-spacing: 0.5px;
     }
     .status-subtitle {
-        font-size: 12px;
+        font-size: 10px;
     }
-    .status-model {
-        font-size: 13px;
+    .status-right {
+        flex-shrink: 0;
     }
     .status-label {
+        font-size: 8px;
+        margin-bottom: 3px;
+    }
+    .status-model {
         font-size: 10px;
     }
 }
