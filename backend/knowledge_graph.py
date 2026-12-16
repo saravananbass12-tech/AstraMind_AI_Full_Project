@@ -27,7 +27,6 @@ def build_graph(documents, gemini_client=None):
     
     text_content = text_content[:5000]
 
-    # AI-க்கு நேரடியாகச் சொல்லிவிடுவோம்: "நீ எப்போதும் 10-20 முக்கியமான கருத்துகளை மட்டும் எடு"
     prompt = f"""
     Analyze the text and extract a concise Knowledge Graph.
     Select ONLY the top 15 most important entities and their direct relationships.
@@ -42,9 +41,9 @@ def build_graph(documents, gemini_client=None):
     """
 
     try:
-        # சரியான Model பெயர்
+        # ✅ 404 எரரைத் தவிர்க்க, புதிய மாடலைப் பயன்படுத்தவும்
         response = gemini_client.models.generate_content(
-            model="models/gemini-1.5-flash",
+            model="gemini-2.5-flash",
             contents=prompt,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
@@ -53,11 +52,9 @@ def build_graph(documents, gemini_client=None):
         
         data = json.loads(response.text)
         
-        # முனைகளைச் சேர்த்தல்
         for node in data.get("nodes", []):
             graph.add_node(node["id"], type=node.get("type", "Concept"), frequency=1)
             
-        # இணைப்புகளைச் சேர்த்தல்
         for edge in data.get("edges", []):
             source, target = edge["source"], edge["target"]
             if graph.has_node(source) and graph.has_node(target):
@@ -67,7 +64,6 @@ def build_graph(documents, gemini_client=None):
                     graph.add_edge(source, target, relation=edge.get("relation", "related"), weight=1)
                     
     except Exception as e:
-        # ஒருவேளை AI வேலை செய்யவில்லை என்றால் தான் Fallback
         _basic_fallback_build(documents, graph)
 
     return graph
@@ -94,7 +90,6 @@ def _basic_fallback_build(documents, graph):
         text = doc.get("text", "") if isinstance(doc, dict) else str(doc)
         words = re.findall(r"[A-Za-z][A-Za-z0-9-]{3,}", text.lower())
         doc_terms = [w for w in words if w in top_terms]
-        # தேவையற்ற இணைப்புகளைத் தவிர்க்க, அருகருகே உள்ள வார்த்தைகளை மட்டும் இணைக்கவும்
         for i in range(len(doc_terms) - 1):
             first, second = doc_terms[i], doc_terms[i+1]
             if first != second:
@@ -113,7 +108,6 @@ def graph_summary(graph):
     return f"Knowledge graph contains {graph.number_of_nodes()} concepts and {graph.number_of_edges()} relationships."
 
 def graph_statistics(graph):
-    # ✅ Density 1.0 வராமல் இருக்க, அதைச் சரியாகக் கணக்கிடுங்கள்
     density = 0
     if graph.number_of_nodes() > 1:
         density = round(nx.density(graph), 3)
@@ -144,7 +138,6 @@ def show_graph(graph):
 
     net = Network(height="600px", width="100%", bgcolor="#050814", font_color="#ffffff", directed=False)
     
-    # Physics Settings (முனைகள் சரியாகப் பரவ)
     net.set_options("""
     var options = {
       "physics": {
@@ -155,7 +148,6 @@ def show_graph(graph):
     }
     """)
 
-    # வண்ணங்கள்
     color_map = {"Concept": "#ef4444", "Technology": "#3b82f6", "Data": "#10b981", "Person": "#f59e0b", "Word": "#8b5cf6"}
 
     for node, data in graph.nodes(data=True):
