@@ -403,7 +403,6 @@ elif page == "Documents":
                                     
                                     st.markdown("### 📊 Data Analysis")
                                     
-                                    # Chart Type Dropdown
                                     chart_type = st.selectbox(
                                         "Select Chart Type",
                                         ["Bar Chart", "Line Chart", "Area Chart", "Donut Chart", "Pie Chart", "Stacked Bar Chart", "Column Chart"],
@@ -495,7 +494,6 @@ elif page == "Knowledge Graph":
                     st.divider()
                     st.markdown("### 📊 Data Analysis")
                     
-                    # Chart Type Dropdown
                     chart_type = st.selectbox(
                         "Select Chart Type",
                         ["Bar Chart", "Line Chart", "Area Chart", "Donut Chart", "Pie Chart", "Stacked Bar Chart", "Column Chart"],
