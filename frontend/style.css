@@ -1,14 +1,13 @@
 /* =========================================================
-   AstraMind AI - Premium Neon CSS
+   AstraMind AI - Premium Neon CSS (Mobile Fixed)
    ========================================================= */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Orbitron:wght@400;700;900&display=swap');
 
-/* Hide Streamlit default menu and footer */
 #MainMenu, footer { visibility: hidden; }
 header { background: transparent !important; }
 
-/* 🎯 Sidebar collapse icon (>>) in white */
+/* 🎯 Sidebar collapse icon (>>) white */
 [data-testid="collapsedControl"], 
 [data-testid="stSidebarCollapsedControl"],
 button[kind="header"],
@@ -43,19 +42,17 @@ button[kind="header"] svg,
     padding-right: 1rem;
 }
 
-/* Sidebar */
 [data-testid="stSidebar"] {
     background: linear-gradient(180deg, #0a0f1f 0%, #050814 100%);
     border-right: 1px solid #1e293b;
 }
 [data-testid="stSidebar"] h1 { color: #60a5fa; font-family: 'Orbitron', sans-serif; }
 
-/* Fonts */
 h1, h2, h3 { color: #f8fafc; font-family: 'Orbitron', sans-serif; }
 p, label, span { color: #cbd5e1; }
 
 /* =========================================================
-   🎯 System Status Card (SYSTEM ONLINE) - Mobile & Desktop Fix
+   🎯 System Status Card (Desktop)
    ========================================================= */
 .status-card {
     background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(5, 150, 105, 0.03));
@@ -78,7 +75,7 @@ p, label, span { color: #cbd5e1; }
     align-items: center;
     gap: 20px;
     flex: 1 1 auto;
-    min-width: 150px;
+    min-width: 0;
 }
 
 .status-dot {
@@ -221,9 +218,7 @@ p, label, span { color: #cbd5e1; }
     background-color: #ffffff !important;
     font-size: 16px !important;
 }
-[data-testid="stChatInput"] textarea::placeholder { 
-    color: #888888 !important; 
-}
+[data-testid="stChatInput"] textarea::placeholder { color: #888888 !important; }
 [data-testid="stChatInput"] button {
     background-color: #0066ff !important;
     color: white !important;
@@ -232,9 +227,7 @@ p, label, span { color: #cbd5e1; }
 }
 
 /* 🎤 Audio Input */
-[data-testid="stAudioInput"] { 
-    background-color: transparent !important; 
-}
+[data-testid="stAudioInput"] { background-color: transparent !important; }
 [data-testid="stAudioInput"] > div {
     background-color: #111424 !important;
     border: 1px solid #3b82f6 !important;
@@ -248,10 +241,7 @@ p, label, span { color: #cbd5e1; }
     border: none !important;
     box-shadow: 0 0 20px rgba(139, 92, 246, 0.5) !important;
 }
-[data-testid="stAudioInput"] audio { 
-    width: 100% !important; 
-    border-radius: 20px !important; 
-}
+[data-testid="stAudioInput"] audio { width: 100% !important; border-radius: 20px !important; }
 
 /* File Uploader */
 [data-testid="stFileUploader"] {
@@ -270,11 +260,13 @@ p, label, span { color: #cbd5e1; }
     padding: 15px !important;
 }
 
-/* 📱 Mobile View */
-@media (max-width: 768px) {
+/* =========================================================
+   📱 MOBILE VIEW - Force Small Screen Styles
+   ========================================================= */
+@media only screen and (max-width: 768px) {
     [data-testid="column"] { 
         width: 100% !important; 
-        margin-bottom: 8px; 
+        margin-bottom: 8px !important; 
     }
     [data-testid="stChatInput"] { 
         width: 95% !important; 
@@ -283,42 +275,27 @@ p, label, span { color: #cbd5e1; }
     [data-testid="stSidebar"] { 
         min-width: 260px !important; 
     }
-    
-    /* System Status Card Mobile Fix */
+
+    /* System Status Card - Mobile */
     .status-card {
-        flex-direction: row;
-        flex-wrap: nowrap;
-        padding: 15px 18px;
-        gap: 10px;
-        overflow-x: auto;
+        padding: 12px 15px !important;
+        gap: 8px !important;
+        border-radius: 14px !important;
     }
-    .status-left {
-        gap: 10px;
-        min-width: 0;
-        flex: 1 1 auto;
-    }
+    .status-left { gap: 8px !important; }
     .status-dot {
-        height: 14px;
-        width: 14px;
+        height: 12px !important;
+        width: 12px !important;
     }
-    .status-text {
-        gap: 4px;
-    }
+    .status-text { gap: 2px !important; }
     .status-title {
-        font-size: 13px;
-        letter-spacing: 0.5px;
+        font-size: 12px !important;
+        letter-spacing: 0.5px !important;
     }
-    .status-subtitle {
-        font-size: 10px;
-    }
-    .status-right {
-        flex-shrink: 0;
-    }
+    .status-subtitle { font-size: 9px !important; }
     .status-label {
-        font-size: 8px;
-        margin-bottom: 3px;
+        font-size: 8px !important;
+        margin-bottom: 2px !important;
     }
-    .status-model {
-        font-size: 10px;
-    }
+    .status-model { font-size: 9px !important; }
 }
