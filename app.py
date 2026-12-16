@@ -135,7 +135,7 @@ def play_text_to_speech(text):
         pass 
 
 # =========================================================
-# 🎤 VOICE TO TEXT (Gemini Vision/Transcription)
+# 🎤 VOICE TO TEXT (Gemini 2.5 Flash)
 # =========================================================
 
 def transcribe_audio(audio_bytes):
@@ -146,7 +146,7 @@ def transcribe_audio(audio_bytes):
             return None
             
         response = client.models.generate_content(
-            model="models/gemini-1.5-flash",
+            model="gemini-2.5-flash",  # ✅ புதிய மாடல் (1.5-flash ஓய்வு பெற்றது)
             contents=[
                 "Transcribe this audio to text accurately. Only return the transcription, no extra words.",
                 types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav")
@@ -227,7 +227,7 @@ if page == "Dashboard":
             </div>
             <div style="text-align: right;">
                 <p style="margin: 0; color: #8b92a5; font-size: 11px; text-transform: uppercase;">Model</p>
-                <p style="margin: 0; color: #fff; font-size: 14px; font-weight: 600;">Gemini 1.5 Flash</p>
+                <p style="margin: 0; color: #fff; font-size: 14px; font-weight: 600;">Gemini 2.5 Flash</p>
             </div>
         </div>
         """, unsafe_allow_html=True)
