@@ -135,18 +135,17 @@ def play_text_to_speech(text):
         pass 
 
 # =========================================================
-# 🎤 VOICE TO TEXT (Gemini 2.5 Flash)
+# 🎤 VOICE TO TEXT (Gemini 3.5 Flash Lite)
 # =========================================================
 
 def transcribe_audio(audio_bytes):
-    """பேசியதை உரையாக மாற்றும் ஃபங்ஷன்"""
     try:
         client = get_gemini_client()
         if not client:
             return None
             
         response = client.models.generate_content(
-            model="gemini-2.5-flash",  # ✅ புதிய மாடல் (1.5-flash ஓய்வு பெற்றது)
+            model="gemini-3.5-flash-lite",  # ✅ புதிய மாடல்
             contents=[
                 "Transcribe this audio to text accurately. Only return the transcription, no extra words.",
                 types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav")
@@ -227,7 +226,7 @@ if page == "Dashboard":
             </div>
             <div style="text-align: right;">
                 <p style="margin: 0; color: #8b92a5; font-size: 11px; text-transform: uppercase;">Model</p>
-                <p style="margin: 0; color: #fff; font-size: 14px; font-weight: 600;">Gemini 2.5 Flash</p>
+                <p style="margin: 0; color: #fff; font-size: 14px; font-weight: 600;">Gemini 3.5 Flash Lite</p>
             </div>
         </div>
         """, unsafe_allow_html=True)
@@ -260,7 +259,7 @@ if page == "Dashboard":
             st.rerun()
 
 # =========================================================
-# 2. AI CHAT (Voice Input & Output)
+# 2. AI CHAT
 # =========================================================
 
 elif page == "AI Chat":
@@ -304,16 +303,12 @@ elif page == "AI Chat":
                 st.session_state.pending_prompt = "Summarize the uploaded document."
                 st.rerun()
 
-    # Chat History
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
             if message["role"] == "assistant":
                 play_text_to_speech(message["content"])
 
-    # ==========================================
-    # 🎤 Voice Input (பேசி கேட்பது)
-    # ==========================================
     st.markdown("### 🎤 Voice Input")
     audio_bytes = audio_recorder(text="Click to speak", icon_size="2x", key="recorder")
     
@@ -325,7 +320,6 @@ elif page == "AI Chat":
                 st.session_state.pending_prompt = voice_text
                 st.rerun()
 
-    # Chat Input (தட்டச்சு செய்வது)
     prompt = st.chat_input("Ask AstraMind...")
 
     if "pending_prompt" in st.session_state and st.session_state.pending_prompt:
@@ -376,7 +370,6 @@ elif page == "Documents":
                             st.session_state.indexed_files.append(file.name)
                             st.success(f"Indexed {file.name} successfully!")
                             
-                            # ✅ Auto Graph Generation
                             st.markdown("---")
                             st.markdown(f"### 🕸️ Knowledge Graph for **{file.name}**")
                             
