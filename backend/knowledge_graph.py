@@ -41,9 +41,9 @@ def build_graph(documents, gemini_client=None):
     """
 
     try:
-        # ✅ 404 எரரைத் தவிர்க்க, புதிய மாடலைப் பயன்படுத்தவும்
+        # ✅ புதிய மாடல்
         response = gemini_client.models.generate_content(
-            model="gemini-2.5-flash",
+            model="gemini-3.5-flash-lite",
             contents=prompt,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
@@ -69,7 +69,7 @@ def build_graph(documents, gemini_client=None):
     return graph
 
 # =========================================================
-# 2. Fallback Method (AI வேலை செய்யவில்லை என்றால்)
+# 2. Fallback Method
 # =========================================================
 
 def _basic_fallback_build(documents, graph):
