@@ -1,5 +1,6 @@
 import json
 import re
+import math
 from collections import Counter
 
 import networkx as nx
@@ -41,7 +42,6 @@ def build_graph(documents, gemini_client=None):
     """
 
     try:
-        # ✅ புதிய மாடல்
         response = gemini_client.models.generate_content(
             model="gemini-3.5-flash-lite",
             contents=prompt,
@@ -69,7 +69,7 @@ def build_graph(documents, gemini_client=None):
     return graph
 
 # =========================================================
-# 2. Fallback Method
+# 2. Fallback Method (AI வேலை செய்யவில்லை என்றால்)
 # =========================================================
 
 def _basic_fallback_build(documents, graph):
@@ -128,7 +128,7 @@ def get_top_relationships(graph, limit=10):
     return [{"From": first, "To": second, "Relation": data.get("relation", "related"), "Weight": data.get("weight", 0)} for first, second, data in relationships[:limit]]
 
 # =========================================================
-# 4. Interactive Visualization (PyVis)
+# 4. Interactive Visualization (Circular Layout + Arrows)
 # =========================================================
 
 def show_graph(graph):
@@ -136,36 +136,103 @@ def show_graph(graph):
         st.info("No concepts available.")
         return
 
-    net = Network(height="600px", width="100%", bgcolor="#050814", font_color="#ffffff", directed=False)
+    # PyVis நெட்வொர்க்கை உருவாக்குதல் (Directed = அம்புக்குறிகளுக்கு)
+    net = Network(height="650px", width="100%", bgcolor="#050814", font_color="#ffffff", directed=True)
     
+    # ✅ Circular Layout + Arrow Settings
     net.set_options("""
     var options = {
-      "physics": {
-        "forceAtlas2Based": {"gravitationalConstant": -100, "centralGravity": 0.01, "springLength": 200, "springConstant": 0.08},
-        "maxVelocity": 50, "solver": "forceAtlas2Based", "timestep": 0.35, "stabilization": {"iterations": 150}
+      "layout": {
+        "hierarchical": {
+          "enabled": false
+        }
       },
-      "edges": {"smooth": {"type": "continuous"}}
+      "physics": {
+        "enabled": false
+      },
+      "edges": {
+        "arrows": {
+          "to": {
+            "enabled": true,
+            "scaleFactor": 1.2
+          }
+        },
+        "smooth": {
+          "type": "curvedCW",
+          "roundness": 0.2
+        },
+        "color": {
+          "color": "#60a5fa",
+          "highlight": "#ffffff"
+        },
+        "width": 2
+      },
+      "nodes": {
+        "shape": "box",
+        "font": {
+          "size": 16,
+          "color": "#ffffff",
+          "face": "Inter"
+        },
+        "borderWidth": 2,
+        "color": {
+          "background": "#1e293b",
+          "border": "#3b82f6",
+          "highlight": {
+            "background": "#1d4ed8",
+            "border": "#93c5fd"
+          }
+        },
+        "margin": 12,
+        "widthConstraint": {
+          "maximum": 180
+        }
+      }
     }
     """)
 
-    color_map = {"Concept": "#ef4444", "Technology": "#3b82f6", "Data": "#10b981", "Person": "#f59e0b", "Word": "#8b5cf6"}
-
-    for node, data in graph.nodes(data=True):
-        node_type = data.get("type", "Concept")
-        color = color_map.get(node_type, "#64748b")
-        size = 15 + (data.get("frequency", 1) * 3)
+    # ✅ வட்ட வடிவில் முனைகளை (Nodes) வரிசைப்படுத்துதல்
+    nodes = list(graph.nodes())
+    num_nodes = len(nodes)
+    
+    radius = 250  # வட்டத்தின் ஆரம்
+    
+    for i, node in enumerate(nodes):
+        angle = 2 * math.pi * i / num_nodes - math.pi / 2
+        x = radius * math.cos(angle)
+        y = radius * math.sin(angle)
         
-        net.add_node(node, label=node, title=f"Type: {node_type}", color=color, size=size, font={"size": 14, "color": "#ffffff"})
+        node_data = graph.nodes[node]
+        node_type = node_data.get("type", "Concept")
+        
+        color_map = {"Concept": "#3b82f6", "Technology": "#8b5cf6", "Data": "#10b981", "Word": "#64748b"}
+        bg_color = color_map.get(node_type, "#1e293b")
+        
+        net.add_node(
+            node,
+            label=node.upper(),
+            x=x, y=y,
+            physics=False,
+            color={"background": bg_color, "border": "#60a5fa"},
+            font={"size": 14, "color": "#ffffff"}
+        )
 
+    # ✅ அம்புக்குறிகளுடன் இணைப்புகளைச் சேர்க்க (Edges)
     for source, target, data in graph.edges(data=True):
-        weight = data.get("weight", 1)
-        relation = data.get("relation", "related")
-        net.add_edge(source, target, value=weight, title=relation, color="#64748b", width=1 + (weight * 0.5))
+        relation = data.get("relation", "related_to")
+        net.add_edge(
+            source, target,
+            label=relation.replace("_", " ").title(),
+            title=relation,
+            arrows="to",
+            color="#60a5fa"
+        )
 
+    # HTML-ஐ Streamlit-ல் காட்டுதல்
     try:
         path = "/tmp"
         net.save_graph(f"{path}/graph.html")
         HtmlFile = open(f"{path}/graph.html", 'r', encoding='utf-8')
-        components.html(HtmlFile.read(), height=600, scrolling=True)
+        components.html(HtmlFile.read(), height=650, scrolling=True)
     except Exception as e:
-        st.error(f"Error: {e}")
+        st.error(f"Error rendering graph: {e}")
