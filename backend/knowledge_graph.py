@@ -32,14 +32,16 @@ def build_graph(documents, gemini_client=None):
     
     text_content = text_content[:5000]
 
+    # ✅ Relation-ஐ கட்டாயம் நிரப்பச் சொல்லி Prompt மாற்றப்பட்டுள்ளது
     prompt = f"""
-    Analyze the text and extract a clean Knowledge Graph with a cycle/flow.
-    Select ONLY the top 10 most important entities and connect them in a meaningful sequence or cycle.
-    Do NOT connect every entity to every other entity. Maximum 15 edges.
+    Analyze the text and extract a clean Knowledge Graph.
+    Select ONLY the top 10 most important entities and connect them with meaningful relationships.
+    Every edge MUST have a non-empty relation (e.g., "uses", "part_of", "next_step", "requires", "related_to").
+    Do NOT leave the relation empty.
     
     Return ONLY a valid JSON object with two lists: "nodes" and "edges".
     Node format: {{"id": "EntityName", "type": "Concept/Technology/Data"}}
-    Edge format: {{"source": "Entity1", "target": "Entity2", "relation": "next_step/uses/part_of"}}
+    Edge format: {{"source": "Entity1", "target": "Entity2", "relation": "uses/part_of/next_step/requires"}}
     
     Text:
     {text_content}
@@ -56,25 +58,32 @@ def build_graph(documents, gemini_client=None):
         
         data = json.loads(response.text)
         
-        # ✅ ஒவ்வொரு node-க்கும் உண்மையான frequency-ஐ கணக்கிடு
         full_text_lower = text_content.lower()
         
+        # ✅ முனைகளைச் சேர்த்தல் (Frequency கணக்கீடு)
         for node in data.get("nodes", []):
             node_id = node["id"]
             node_type = node.get("type", "Concept")
             
-            # ஆவணத்தில் இந்த எண்ணிக்கை எத்தனை முறை வருகிறது?
             freq = full_text_lower.count(node_id.lower())
             if freq == 0:
-                freq = 1  # குறைந்தபட்சம் 1
+                freq = 1
             
             graph.add_node(node_id, type=node_type, frequency=freq)
             
+        # ✅ இணைப்புகளைச் சேர்த்தல் (Relation காலியாக இருந்தால் "related_to" எனக் கொடு)
         for edge in data.get("edges", []):
             source, target = edge["source"], edge["target"]
+            relation = edge.get("relation", "").strip()
+            
+            if not relation:
+                relation = "related_to"  # காலியாக இருந்தால் இதைப் பயன்படுத்து
+            
             if graph.has_node(source) and graph.has_node(target):
-                if not graph.has_edge(source, target):
-                    graph.add_edge(source, target, relation=edge.get("relation", ""), weight=1)
+                if graph.has_edge(source, target):
+                    graph[source][target]["weight"] += 1
+                else:
+                    graph.add_edge(source, target, relation=relation, weight=1)
                     
     except Exception as e:
         _basic_fallback_build(documents, graph)
@@ -102,7 +111,7 @@ def _basic_fallback_build(documents, graph):
     for i in range(len(top_terms)):
         first = top_terms[i].upper()
         second = top_terms[(i + 1) % len(top_terms)].upper()
-        graph.add_edge(first, second, relation="", weight=1)
+        graph.add_edge(first, second, relation="related_to", weight=1)
 
 # =========================================================
 # 3. Helper Functions
@@ -129,7 +138,7 @@ def get_top_concepts(graph, limit=10):
 
 def get_top_relationships(graph, limit=10):
     relationships = sorted(graph.edges(data=True), key=lambda item: item[2].get("weight", 0), reverse=True)
-    return [{"From": first, "To": second, "Relation": data.get("relation", ""), "Weight": data.get("weight", 0)} for first, second, data in relationships[:limit]]
+    return [{"From": first, "To": second, "Relation": data.get("relation", "related_to"), "Weight": data.get("weight", 0)} for first, second, data in relationships[:limit]]
 
 # =========================================================
 # 4. Interactive Circular Graph (PyVis)
@@ -185,7 +194,8 @@ def show_graph(graph):
         )
 
     for source, target, data in graph.edges(data=True):
-        net.add_edge(source, target, arrows="to", color="#3b82f6", width=2)
+        relation = data.get("relation", "related_to")
+        net.add_edge(source, target, title=relation, arrows="to", color="#3b82f6", width=2)
 
     try:
         path = "/tmp"
