@@ -56,8 +56,19 @@ def build_graph(documents, gemini_client=None):
         
         data = json.loads(response.text)
         
+        # ✅ ஒவ்வொரு node-க்கும் உண்மையான frequency-ஐ கணக்கிடு
+        full_text_lower = text_content.lower()
+        
         for node in data.get("nodes", []):
-            graph.add_node(node["id"], type=node.get("type", "Concept"), frequency=1)
+            node_id = node["id"]
+            node_type = node.get("type", "Concept")
+            
+            # ஆவணத்தில் இந்த எண்ணிக்கை எத்தனை முறை வருகிறது?
+            freq = full_text_lower.count(node_id.lower())
+            if freq == 0:
+                freq = 1  # குறைந்தபட்சம் 1
+            
+            graph.add_node(node_id, type=node_type, frequency=freq)
             
         for edge in data.get("edges", []):
             source, target = edge["source"], edge["target"]
@@ -189,7 +200,6 @@ def show_graph(graph):
 # =========================================================
 
 def show_chart(graph, chart_type="Bar Chart"):
-    """பயனர் தேர்ந்தெடுத்த வகையின் அடிப்படையில் விளக்கப்படம் வரையும்."""
     if graph.number_of_nodes() == 0:
         return
 
