@@ -26,7 +26,7 @@ from backend.knowledge_graph import (
     graph_statistics, 
     get_top_concepts, 
     get_top_relationships,
-    show_chart  # ✅ Multi-Chart Function
+    show_chart
 )
 from backend.chat_history import save_chat, list_chats, load_chat
 
@@ -79,6 +79,8 @@ if "gemini_client" not in st.session_state:
     st.session_state.gemini_client = None
 if "last_audio" not in st.session_state:
     st.session_state.last_audio = None
+if "saved_chats" not in st.session_state:
+    st.session_state.saved_chats = {}
 
 # =========================================================
 # HELPER FUNCTIONS
@@ -269,7 +271,7 @@ if page == "Dashboard":
             st.rerun()
 
 # =========================================================
-# 2. AI CHAT (English Voice Input)
+# 2. AI CHAT (English Voice Input + Save Chat)
 # =========================================================
 
 elif page == "AI Chat":
@@ -319,6 +321,14 @@ elif page == "AI Chat":
             st.markdown(message["content"])
             if message["role"] == "assistant":
                 play_text_to_speech(message["content"])
+
+    # Save Chat Button
+    if len(st.session_state.messages) > 0:
+        if st.button("💾 Save Current Chat", use_container_width=True):
+            timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            chat_name = f"Chat - {timestamp}"
+            st.session_state.saved_chats[chat_name] = st.session_state.messages.copy()
+            st.success(f"✅ Chat saved as '{chat_name}'")
 
     # 🎤 Voice Input
     st.markdown("### 🎤 Voice Input")
@@ -546,19 +556,29 @@ elif page == "Knowledge Graph":
             st.info("Please upload a file above to generate a Knowledge Graph.")
 
 # =========================================================
-# 6. CHAT HISTORY
+# 6. CHAT HISTORY (Session State Based)
 # =========================================================
 elif page == "Chat History":
     st.markdown("## 🗂️ Chat History")
-    files = list_chats()
-    if not files: st.info("No history.")
+    
+    if not st.session_state.saved_chats:
+        st.info("No saved conversations found. Save a chat from AI Chat page.")
     else:
-        sel = st.selectbox("Select conversation", files)
-        if st.button("📂 Load Conversation", use_container_width=True):
-            msgs = load_chat(sel)
-            st.session_state.messages = msgs
-            st.session_state.selected_page = "AI Chat"
-            st.rerun()
+        st.markdown("### Saved Conversations")
+        chat_names = list(st.session_state.saved_chats.keys())
+        selected_chat = st.selectbox("Select a conversation", chat_names)
+        
+        col1, col2 = st.columns(2)
+        with col1:
+            if st.button("📂 Load Conversation", use_container_width=True):
+                st.session_state.messages = st.session_state.saved_chats[selected_chat].copy()
+                st.session_state.selected_page = "AI Chat"
+                st.rerun()
+        with col2:
+            if st.button("🗑️ Delete Conversation", use_container_width=True):
+                del st.session_state.saved_chats[selected_chat]
+                st.success("Conversation deleted.")
+                st.rerun()
 
 # =========================================================
 # 7. SETTINGS
